@@ -1208,6 +1208,9 @@ const moves = {
       from: { ...from },
       to: { ...to },
       piece: { ...piece },
+      previousPlayer: state.game.currentPlayer,
+      previousMustContinueJump: state.game.mustContinueJump,
+      previousSelectedPiece: state.game.selectedPiece ? { ...state.game.selectedPiece } : null,
       captured: move.captures.map(cap => {
         const cp = state.game.board[cap.l][cap.r][cap.c];
         return cp ? { color: cp.c, king: cp.king, l: cap.l, r: cap.r, c: cap.c } : null;
@@ -1337,13 +1340,18 @@ const moves = {
     });
     
     visual.clearHighlights();
-    state.game.mustContinueJump = false;
-    state.game.selectedPiece = null;
-    
-    // Only switch players if the undone move didn't have a multi-jump
-    const hadMoreJumps = moves.getValidMoves(last.from.l, last.from.r, last.from.c, true).length > 0;
-    if (!hadMoreJumps || last.captured.length === 0) {
-      state.game.currentPlayer = state.game.currentPlayer === 'r' ? 'b' : 'r';
+    state.game.currentPlayer = last.previousPlayer;
+    state.game.mustContinueJump = Boolean(last.previousMustContinueJump);
+    state.game.selectedPiece = state.game.mustContinueJump && last.previousSelectedPiece
+      ? { ...last.previousSelectedPiece }
+      : null;
+
+    if (state.game.mustContinueJump && state.game.selectedPiece) {
+      visual.highlightPiece(
+        state.game.selectedPiece.l,
+        state.game.selectedPiece.r,
+        state.game.selectedPiece.c
+      );
     }
     
     ui.updateSidebar();
@@ -1989,7 +1997,7 @@ const network = {
       this.startKeepAlive();
     };
     
-    state.network.dataChannel.onmessage = e => {
+    state.network.dataChannel.onmessage = async e => {
       const payload = JSON.parse(e.data);
   
       if (payload.type === 'ping') {
@@ -2002,8 +2010,8 @@ const network = {
       }
       
       if (payload.type === 'move') {
-        moves.execute(payload.move, false, true);
-        if (!game.checkWin(true)) {
+        await moves.execute(payload.move, false, true);
+        if (payload.nextTurn && state.game.currentPlayer !== null) {
           state.game.currentPlayer = payload.nextTurn;
         }
         ui.updateSidebar();
@@ -2192,7 +2200,10 @@ function onClick(event) {
           state.game.selectedPiece.l === l && 
           state.game.selectedPiece.r === r && 
           state.game.selectedPiece.c === c) {
-        if (state.game.mustContinueJump) return;
+        if (state.game.mustContinueJump) {
+          visual.highlightPiece(l, r, c);
+          return;
+        }
         state.game.selectedPiece = null;
         visual.clearHighlights();
       } else {
@@ -2384,7 +2395,15 @@ dom.viewToggle.addEventListener('click', () => {
     controls.enableRotate = true;
   }
   board.updateBoardLayout();
-  visual.clearHighlights();
+  if (state.game.selectedPiece) {
+    visual.highlightPiece(
+      state.game.selectedPiece.l,
+      state.game.selectedPiece.r,
+      state.game.selectedPiece.c
+    );
+  } else {
+    visual.clearHighlights();
+  }
 });
 
 // Mute toggle
