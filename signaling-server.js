@@ -230,22 +230,8 @@ const matchmaking = {
       opponent.displayName = opponent.displayName || "Player";
       ws.displayName = ws.displayName || "Player";
 
-      // Join the room
+      // Join the room (rooms.join sends matchFound with display names to both players)
       rooms.join(roomId, ws);
-
-      // Send names manually (since rooms.join() sends matchFound, we’ll update them below)
-      const room = state.rooms.get(roomId);
-      if (room && room.players.length === 2) {
-        room.players.forEach((player, index) => {
-          const other = room.players.find(p => p !== player);
-          utils.send(player, {
-            type: 'matchFound',
-            roomId,
-            isCaller: index === 0,
-            opponentName: other?.displayName || "Opponent"
-          });
-        });
-      }
 
       console.log(`✅ Public match created: ${roomId}`);
     } else {
