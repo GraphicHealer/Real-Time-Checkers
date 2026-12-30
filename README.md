@@ -7,6 +7,6 @@ Drop the contents of the `web/` folder into a web server and host them, or use G
 
 Put `signaling-server.js` onto a NodeJS server, and change the port to what you need.
 
-Edit the `WS_URL` variable in the `Config` section in the HTML file to point to the NodeJS Websocket URL.
+Edit `web/config.js` to configure `WS_URL`, board dimensions (`SIZE` and `LAYERS`), game titles, and theme colors.
 
 Open the website, you should see the Checkers game!

@@ -10,6 +10,22 @@
 <audio id="kingSfx" src="audio/king.mp3" preload="auto"></audio>
 <audio id="winSfx" src="audio/win.mp3" preload="auto"></audio>
 <style>
+:root {
+  --sidebar-bg: #2a2a2a;
+  --text-color: #ffffff;
+  --primary-btn: #4a90e2;
+  --primary-btn-hover: #357abd;
+  --disabled-btn: #666666;
+  --modal-bg: rgba(0, 0, 0, 1);
+  --help-bg: #2a2a2a;
+  --help-heading: #4a90e2;
+  --help-subheading: #6ab0ff;
+  --red-piece-light: #ff4b4b;
+  --red-piece-dark: #aa0000;
+  --black-piece-light: #555555;
+  --black-piece-dark: #000000;
+}
+
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
 body {
@@ -30,8 +46,8 @@ body {
 
 #sidebar {
   width: 260px;
-  background: #2a2a2a;
-  color: white;
+  background: var(--sidebar-bg);
+  color: var(--text-color);
   padding: 20px;
   display: flex;
   flex-direction: column;
@@ -74,17 +90,17 @@ button {
   cursor: pointer;
   border: none;
   border-radius: 4px;
-  background: #4a90e2;
-  color: white;
+  background: var(--primary-btn);
+  color: var(--text-color);
   transition: background 0.2s;
 }
 
 button:hover:not(:disabled) { 
-  background: #357abd; 
+  background: var(--primary-btn-hover); 
 }
 
 button:disabled { 
-  background: #666; 
+  background: var(--disabled-btn); 
   cursor: not-allowed; 
   opacity: 0.6; 
 }
@@ -99,7 +115,7 @@ button:disabled {
 .modal {
   position: fixed;
   inset: 0;
-  background: rgba(0,0,0);
+  background: var(--modal-bg);
   display: none;
   flex-direction: column;
   justify-content: center;
@@ -156,11 +172,11 @@ button:disabled {
 }
 
 .checker-piece.red {
-  background: radial-gradient(circle at 30% 30%, #ff4b4b, #aa0000);
+  background: radial-gradient(circle at 30% 30%, var(--red-piece-light), var(--red-piece-dark));
 }
 
 .checker-piece.black {
-  background: radial-gradient(circle at 30% 30%, #555, #000);
+  background: radial-gradient(circle at 30% 30%, var(--black-piece-light), var(--black-piece-dark));
 }
 
 .player-name {
@@ -176,8 +192,8 @@ button:disabled {
   width: 50px;
   height: 50px;
   border-radius: 50%;
-  background: #4a90e2;
-  color: white;
+  background: var(--primary-btn);
+  color: var(--text-color);
   font-size: 24px;
   cursor: pointer;
   border: none;
@@ -204,7 +220,7 @@ button:disabled {
 #helpButton:hover,
 #viewToggle:hover,
 #muteButton:hover {
-  background: #357abd;
+  background: var(--primary-btn-hover);
   transform: scale(1.1);
 }
 
@@ -257,8 +273,8 @@ button:disabled {
 }
 
 .help-content {
-  background: #2a2a2a;
-  color: white;
+  background: var(--help-bg);
+  color: var(--text-color);
   padding: 30px;
   border-radius: 10px;
   max-width: 500px;
@@ -268,13 +284,13 @@ button:disabled {
 
 .help-content h2 { 
   margin-bottom: 20px; 
-  color: #4a90e2; 
+  color: var(--help-heading); 
 }
 
 .help-content h3 { 
   margin-top: 20px; 
   margin-bottom: 10px; 
-  color: #6ab0ff; 
+  color: var(--help-subheading); 
 }
 
 .help-content p { 
@@ -291,8 +307,8 @@ button:disabled {
   margin-top: 20px; 
   width: 100%; 
   padding: 12px; 
-  background: #4a90e2; 
-  color: white; 
+  background: var(--primary-btn); 
+  color: var(--text-color); 
   border: none; 
   border-radius: 4px; 
   font-size: 15px; 
@@ -443,7 +459,7 @@ button:disabled {
     </div>
   </div>
   <div id="sidebar">
-    <h2>3D Checkers</h2>
+    <h2 id="sidebarTitle">Checkers</h2>
     <div id="playerList">
       <div class="player-profile" id="playerRed">
         <div class="checker-piece red"></div>
@@ -482,14 +498,14 @@ button:disabled {
       <div class="control-item"><strong>Tap on Green Indicator:</strong> Move to that position</div>
     </div>
     <h3>How to Play</h3>
-    <div class="control-item">Move pieces diagonally across all three layers. Jump over opponent pieces to capture them. Reach the opposite corner to become a king and move in any direction!</div>
+    <div id="howToPlayText" class="control-item">Move pieces diagonally across the board. Jump over opponent pieces to capture them. Reach the opposite side to become a king and move in any direction!</div>
     <button class="help-close" id="helpClose">Close</button>
   </div>
 </div>
 
 <!-- Modals -->
 <div id="startupModal" class="modal active">
-  <h1>Extra&#x2011;Dimensional Real&#x2011;Time&#x2011;Checkers</h1>
+  <h1 id="startupTitle">Real&#x2011;Time&#x2011;Checkers</h1>
   <button id="localBtn">Local Multiplayer</button>
   <button id="webrtcBtn">Online Multiplayer</button>
 </div>
@@ -530,24 +546,51 @@ button:disabled {
 import * as THREE from './scripts/three.module.js';
 import TWEEN from './scripts/tween.esm.js';
 import { OrbitControls } from './scripts/OrbitControls.js';
+import CONFIG from './config.js';
 
-// ==================== CONSTANTS ====================
-const CONFIG = {
-  VIEW_MODE: '3D', // '3D' or '2D'
-  BOARD: { LAYERS: 1, SIZE: 8, TILE_SIZE: 1, GAP: 1.5 },
-  COLORS: {
-    WOOD: 0x8B4513,
-    DARK_TILE: 0x225522, 
-    LIGHT_TILE: 0x888888,
-    RED: 0xaa0000,
-    BLACK: 0x000000,
-    GOLD: 0xffd700,
-    HIGHLIGHT: 0x0000ff,
-    VALID_MOVE: 0x00ff00
-  },
-  WS_URL: 'wss://rtcheckers.graphichealer.com'
-  //WS_URL: 'ws://localhost:3000'
-};
+// ==================== CONFIG VALIDATION & APPLICATION ====================
+function validateBoardConfig() {
+  const { SIZE, LAYERS } = CONFIG.BOARD;
+  if (!Number.isInteger(SIZE) || SIZE < 4 || SIZE % 2 !== 0) {
+    throw new Error(`CONFIG.BOARD.SIZE must be an even integer >= 4 (got ${SIZE}).`);
+  }
+  if (!Number.isInteger(LAYERS) || LAYERS < 1) {
+    throw new Error(`CONFIG.BOARD.LAYERS must be an integer >= 1 (got ${LAYERS}).`);
+  }
+}
+
+function applyConfig() {
+  document.title = CONFIG.GAME.TITLE;
+  const startupTitle = document.getElementById('startupTitle');
+  const sidebarTitle = document.getElementById('sidebarTitle');
+  const howToPlayText = document.getElementById('howToPlayText');
+  if (startupTitle) startupTitle.textContent = CONFIG.GAME.MODAL_TITLE;
+  if (sidebarTitle) sidebarTitle.textContent = CONFIG.GAME.SIDEBAR_TITLE;
+  if (howToPlayText) howToPlayText.textContent = CONFIG.GAME.HOW_TO_PLAY;
+
+  const root = document.documentElement;
+  const uiVars = {
+    '--sidebar-bg': CONFIG.UI.SIDEBAR_BG,
+    '--text-color': CONFIG.UI.TEXT_COLOR,
+    '--primary-btn': CONFIG.UI.PRIMARY_BUTTON,
+    '--primary-btn-hover': CONFIG.UI.PRIMARY_BUTTON_HOVER,
+    '--disabled-btn': CONFIG.UI.DISABLED_BUTTON,
+    '--modal-bg': CONFIG.UI.MODAL_BG,
+    '--help-bg': CONFIG.UI.HELP_BG,
+    '--help-heading': CONFIG.UI.HELP_HEADING,
+    '--help-subheading': CONFIG.UI.HELP_SUBHEADING,
+    '--red-piece-light': CONFIG.UI.RED_PIECE_LIGHT,
+    '--red-piece-dark': CONFIG.UI.RED_PIECE_DARK,
+    '--black-piece-light': CONFIG.UI.BLACK_PIECE_LIGHT,
+    '--black-piece-dark': CONFIG.UI.BLACK_PIECE_DARK
+  };
+  Object.entries(uiVars).forEach(([key, value]) => {
+    if (value) root.style.setProperty(key, value);
+  });
+}
+
+validateBoardConfig();
+applyConfig();
 
 // ==================== STATE ====================
 const state = {
@@ -588,7 +631,7 @@ const state = {
     baseBoard: null
   },
   audio: {
-    muted: false
+    muted: Boolean(CONFIG.AUDIO?.MUTED_BY_DEFAULT)
   }
 };
 
@@ -650,7 +693,7 @@ const dom = {
 
 // ==================== THREE.JS SETUP ====================
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x202020);
+scene.background = new THREE.Color(CONFIG.COLORS.SCENE_BACKGROUND ?? 0x202020);
 
 const camera = new THREE.PerspectiveCamera(
   60, 
@@ -658,7 +701,6 @@ const camera = new THREE.PerspectiveCamera(
   0.1, 
   1000
 );
-camera.position.set(8, 12, 16);
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setSize(dom.viewport.clientWidth, dom.viewport.clientHeight);
@@ -666,7 +708,9 @@ dom.viewport.appendChild(renderer.domElement);
 
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
-controls.target.set(3.5, 0, 3.5);
+const initialHalfBoard = (CONFIG.BOARD.SIZE - 1) / 2;
+const initialCenterY = ((CONFIG.BOARD.LAYERS - 1) * CONFIG.BOARD.GAP) / 2;
+controls.target.set(initialHalfBoard, initialCenterY, initialHalfBoard);
 controls.update();
 
 scene.add(new THREE.AmbientLight(0xffffff, 0.5));
@@ -695,15 +739,15 @@ const materials = {
     color: CONFIG.COLORS.WOOD,
     shininess: 30
   }),
-  darkTile: new THREE.MeshPhongMaterial({  // ADD THESE TWO
+  darkTile: new THREE.MeshPhongMaterial({
     color: CONFIG.COLORS.DARK_TILE,
     transparent: true,
-    opacity: 0.7
+    opacity: CONFIG.BOARD.TILE_OPACITY ?? 0.7
   }),
   lightTile: new THREE.MeshPhongMaterial({
     color: CONFIG.COLORS.LIGHT_TILE,
     transparent: true,
-    opacity: 0.7
+    opacity: CONFIG.BOARD.TILE_OPACITY ?? 0.7
   })
 };
 
@@ -818,12 +862,12 @@ const utils = {
 // ==================== BOARD MANAGEMENT ====================
 const board = {
   create() {
+    validateBoardConfig();
     state.game.board = [];
     
     // Clean up existing meshes
     state.scene.boardMeshes.forEach(mesh => {
       scene.remove(mesh);
-      mesh.geometry.dispose();
     });
     state.scene.boardMeshes = [];
     
@@ -901,7 +945,6 @@ const board = {
     state.scene.framePosts.forEach(post => {
       scene.remove(post);
       post.geometry.dispose();
-      post.material.dispose();
     });
     state.scene.framePosts = [];
     
@@ -909,20 +952,23 @@ const board = {
     if (state.scene.baseBoard) {
       scene.remove(state.scene.baseBoard);
       state.scene.baseBoard.geometry.dispose();
-      state.scene.baseBoard.material.dispose();
       state.scene.baseBoard = null;
     }
   },
   
   updateBoardLayout() {
+    const size = CONFIG.BOARD.SIZE;
+    const layers = CONFIG.BOARD.LAYERS;
+    const halfBoard = (size - 1) / 2;
+    const stackHeight = (layers - 1) * CONFIG.BOARD.GAP;
+    const spacing = size + (CONFIG.BOARD.LAYER_SPACING_2D ?? 2);
+
     if (CONFIG.VIEW_MODE === '2D') {
       // Arrange layers side by side
-      const spacing = CONFIG.BOARD.SIZE + 2;
-      
-      for (let l = 0; l < CONFIG.BOARD.LAYERS; l++) {
-        for (let r = 0; r < CONFIG.BOARD.SIZE; r++) {
-          for (let c = 0; c < CONFIG.BOARD.SIZE; c++) {
-            const mesh = state.scene.boardMeshes[l * CONFIG.BOARD.SIZE * CONFIG.BOARD.SIZE + r * CONFIG.BOARD.SIZE + c];
+      for (let l = 0; l < layers; l++) {
+        for (let r = 0; r < size; r++) {
+          for (let c = 0; c < size; c++) {
+            const mesh = state.scene.boardMeshes[l * size * size + r * size + c];
             if (mesh) {
               mesh.position.set(c + l * spacing, 0, r);
             }
@@ -938,15 +984,23 @@ const board = {
       }
       
       // Update camera and controls
-      const centerX = (CONFIG.BOARD.LAYERS - 1) * spacing / 2 + 3.5;
-      controls.target.set(centerX, 0, 3.5);
-      camera.position.set(centerX, 20, 3.5);
+      const centerX = ((layers - 1) * spacing) / 2 + halfBoard;
+      const centerZ = halfBoard;
+      const totalWidth = (layers - 1) * spacing + size;
+      const fovRad = THREE.MathUtils.degToRad(camera.fov);
+      const tanHalfFov = Math.tan(fovRad / 2);
+      const fitHeight = (size / 2) / tanHalfFov;
+      const fitWidth = (totalWidth / 2) / (tanHalfFov * (camera.aspect || 1));
+      const cameraY = Math.max(fitHeight, fitWidth) * 1.25;
+
+      controls.target.set(centerX, 0, centerZ);
+      camera.position.set(centerX, cameraY, centerZ);
     } else {
       // 3D stacked layout
-      for (let l = 0; l < CONFIG.BOARD.LAYERS; l++) {
-        for (let r = 0; r < CONFIG.BOARD.SIZE; r++) {
-          for (let c = 0; c < CONFIG.BOARD.SIZE; c++) {
-            const mesh = state.scene.boardMeshes[l * CONFIG.BOARD.SIZE * CONFIG.BOARD.SIZE + r * CONFIG.BOARD.SIZE + c];
+      for (let l = 0; l < layers; l++) {
+        for (let r = 0; r < size; r++) {
+          for (let c = 0; c < size; c++) {
+            const mesh = state.scene.boardMeshes[l * size * size + r * size + c];
             if (mesh) {
               mesh.position.set(c, l * CONFIG.BOARD.GAP, r);
             }
@@ -962,8 +1016,14 @@ const board = {
       }
       
       // Reset camera
-      controls.target.set(3.5, 0, 3.5);
-      camera.position.set(8, 12, 16);
+      const centerY = stackHeight / 2;
+      const scale = Math.max(size / 8, (stackHeight + size * 0.5) / 7);
+      controls.target.set(halfBoard, centerY, halfBoard);
+      camera.position.set(
+        halfBoard + 4.5 * scale,
+        centerY + 10.5 * scale,
+        halfBoard + 12.5 * scale
+      );
     }
     
     controls.update();
@@ -975,20 +1035,25 @@ const pieces = {
   setup() {
     this.clearAll();
     
-    // Red pieces (bottom layer)
-    for (let r = 5; r < 8; r++) {
-      for (let c = 0; c < 8; c++) {
-        if ((r + c + 2) % 2 === 0) {
-          this.create('r', CONFIG.BOARD.LAYERS - 1, r, c);
+    const size = CONFIG.BOARD.SIZE;
+    const pieceRows = Math.floor((size - 2) / 2);
+    const redLayer = CONFIG.BOARD.LAYERS - 1;
+    const blackLayer = 0;
+
+    // Red pieces
+    for (let r = size - pieceRows; r < size; r++) {
+      for (let c = 0; c < size; c++) {
+        if (utils.isValidTile(redLayer, r, c)) {
+          this.create('r', redLayer, r, c);
         }
       }
     }
     
-    // Black pieces (top layer)
-    for (let r = 0; r < 3; r++) {
-      for (let c = 0; c < 8; c++) {
-        if ((r + c + 2) % 2 === 0) {
-          this.create('b', 0, r, c);
+    // Black pieces
+    for (let r = 0; r < pieceRows; r++) {
+      for (let c = 0; c < size; c++) {
+        if (utils.isValidTile(blackLayer, r, c)) {
+          this.create('b', blackLayer, r, c);
         }
       }
     }
@@ -1030,8 +1095,6 @@ const pieces = {
   removeKingBand(mesh) {
     if (!mesh.userData.kingBand) return;
     mesh.remove(mesh.userData.kingBand);
-    mesh.userData.kingBand.geometry.dispose();
-    mesh.userData.kingBand.material.dispose();
     mesh.userData.kingBand = null;
   },
   
@@ -1042,9 +1105,9 @@ const pieces = {
 
 // ==================== MOVE LOGIC ====================
 const moves = {
-  getValidMoves(l, r, c, onlyJumps = false) {
+  getPieceMoves(l, r, c, onlyJumps = false) {
     const piece = state.game.board[l][r][c];
-    if (!piece || piece.c !== state.game.currentPlayer) return [];
+    if (!piece) return [];
     
     const validMoves = [];
     const layerOffsets = [-1, 0, 1];
@@ -1087,6 +1150,49 @@ const moves = {
     const jumpMoves = validMoves.filter(m => m.captures.length > 0);
     return jumpMoves.length > 0 ? jumpMoves : (onlyJumps ? [] : validMoves);
   },
+
+  hasAnyJump(player = state.game.currentPlayer) {
+    for (let l = 0; l < CONFIG.BOARD.LAYERS; l++) {
+      for (let r = 0; r < CONFIG.BOARD.SIZE; r++) {
+        for (let c = 0; c < CONFIG.BOARD.SIZE; c++) {
+          const piece = state.game.board[l][r][c];
+          if (piece && piece.c === player && this.getPieceMoves(l, r, c, true).length > 0) {
+            return true;
+          }
+        }
+      }
+    }
+    return false;
+  },
+
+  hasAnyLegalMove(player = state.game.currentPlayer) {
+    for (let l = 0; l < CONFIG.BOARD.LAYERS; l++) {
+      for (let r = 0; r < CONFIG.BOARD.SIZE; r++) {
+        for (let c = 0; c < CONFIG.BOARD.SIZE; c++) {
+          const piece = state.game.board[l][r][c];
+          if (piece && piece.c === player && this.getPieceMoves(l, r, c, false).length > 0) {
+            return true;
+          }
+        }
+      }
+    }
+    return false;
+  },
+
+  getValidMoves(l, r, c, onlyJumps = false) {
+    const piece = state.game.board[l][r][c];
+    if (!piece || piece.c !== state.game.currentPlayer) return [];
+
+    if (state.game.mustContinueJump && state.game.selectedPiece &&
+        (state.game.selectedPiece.l !== l ||
+         state.game.selectedPiece.r !== r ||
+         state.game.selectedPiece.c !== c)) {
+      return [];
+    }
+
+    const mustJump = onlyJumps || state.game.mustContinueJump || this.hasAnyJump(piece.c);
+    return this.getPieceMoves(l, r, c, mustJump);
+  },
   
   async execute(move, sendToRemote = true, isRemote = false) {
     // Only restrict moves in multiplayer mode
@@ -1113,7 +1219,7 @@ const moves = {
     if (piece.c === 'r' && to.l === 0 && to.r === 0 && !piece.king) {
       piece.king = true;
     }
-    if (piece.c === 'b' && to.l === CONFIG.BOARD.LAYERS - 1 && to.r === 7 && !piece.king) {
+    if (piece.c === 'b' && to.l === CONFIG.BOARD.LAYERS - 1 && to.r === CONFIG.BOARD.SIZE - 1 && !piece.king) {
       piece.king = true;
     }
     
@@ -1131,15 +1237,13 @@ const moves = {
     
     // Remove captured pieces
     move.captures.forEach(async cap => {
+      state.game.board[cap.l][cap.r][cap.c] = null;
       const capMesh = pieces.getMesh(cap.l, cap.r, cap.c);
       if (capMesh) {
         await animations.capturePiece(capMesh);
         pieces.removeKingBand(capMesh);
         scene.remove(capMesh);
-        capMesh.geometry.dispose();
-        capMesh.material.dispose();
         delete state.scene.pieceMeshes[utils.getPieceMeshKey(cap.l, cap.r, cap.c)];
-        state.game.board[cap.l][cap.r][cap.c] = null;
       }
     });
     
@@ -1168,7 +1272,7 @@ const moves = {
     visual.clearHighlights();
     
     // Check for continued jumps
-    const furtherJumps = this.getValidMoves(to.l, to.r, to.c, true);
+    const furtherJumps = this.getPieceMoves(to.l, to.r, to.c, true);
     if (furtherJumps.length > 0 && move.captures.length > 0) {
       state.game.mustContinueJump = true;
       state.game.selectedPiece = { ...to };
@@ -1182,13 +1286,15 @@ const moves = {
       state.game.mustContinueJump = false;
       state.game.selectedPiece = null;
       
-      if (game.checkWin(isRemote)) return;
-      
+      const nextPlayer = state.game.currentPlayer === 'r' ? 'b' : 'r';
+      state.game.currentPlayer = nextPlayer;
+
       // Send to opponent
       if (state.game.isMultiplayer && sendToRemote && !isRemote) {
-        network.sendMove(move, state.game.currentPlayer);
+        network.sendMove(move, nextPlayer);
       }
-      state.game.currentPlayer = state.game.currentPlayer === 'r' ? 'b' : 'r';
+
+      if (game.checkWin(isRemote)) return;
     }
     
     ui.updateSidebar();
@@ -1248,7 +1354,7 @@ const moves = {
 const visual = {
   getPosition(l, r, c) {
     if (CONFIG.VIEW_MODE === '2D') {
-      const spacing = CONFIG.BOARD.SIZE + 2;
+      const spacing = CONFIG.BOARD.SIZE + (CONFIG.BOARD.LAYER_SPACING_2D ?? 2);
       return { x: c + l * spacing, y: 0.15, z: r };
     }
     return { x: c, y: l * CONFIG.BOARD.GAP + 0.15, z: r };
@@ -1277,8 +1383,6 @@ const visual = {
     
     state.scene.virtualMoves.forEach(vm => {
       scene.remove(vm);
-      vm.geometry.dispose();
-      vm.material.dispose();
     });
     state.scene.virtualMoves = [];
   },
@@ -1341,57 +1445,26 @@ const visual = {
     scene.add(arrowMesh);
     
     // Store arrow reference
-    state.scene.outlineMesh.userData.arrow = arrowMesh;
+    const outlineMesh = state.scene.outlineMesh;
+    outlineMesh.userData.arrow = arrowMesh;
     
-    // Add pulsing animation with smooth looping
+    // Single yoyo tween scoped to this outlineMesh so clearHighlights() always stops it cleanly
     const pulseAnimation = { scale: 1.0, opacity: 0.6, arrowY: arrowY };
-    
-    function createPulseTween() {
-      return new TWEEN.Tween(pulseAnimation)
-        .to({ scale: 1.2, opacity: 0.8, arrowY: arrowY + 0.15 }, 600)
-        .easing(TWEEN.Easing.Sinusoidal.InOut)
-        .onUpdate(() => {
-          if (state.scene.outlineMesh && state.scene.outlineMesh.userData.tween) {
-            state.scene.outlineMesh.scale.set(pulseAnimation.scale, pulseAnimation.scale, 1);
-            state.scene.outlineMesh.material.opacity = pulseAnimation.opacity;
-            
-            // Animate arrow bouncing
-            if (state.scene.outlineMesh.userData.arrow) {
-              state.scene.outlineMesh.userData.arrow.position.y = pulseAnimation.arrowY;
-            }
-          }
-        })
-        .onComplete(() => {
-          // Pulse back down
-          new TWEEN.Tween(pulseAnimation)
-            .to({ scale: 1.0, opacity: 0.6, arrowY: arrowY }, 600)
-            .easing(TWEEN.Easing.Sinusoidal.InOut)
-            .onUpdate(() => {
-              if (state.scene.outlineMesh && state.scene.outlineMesh.userData.tween) {
-                state.scene.outlineMesh.scale.set(pulseAnimation.scale, pulseAnimation.scale, 1);
-                state.scene.outlineMesh.material.opacity = pulseAnimation.opacity;
-                
-                // Animate arrow bouncing
-                if (state.scene.outlineMesh.userData.arrow) {
-                  state.scene.outlineMesh.userData.arrow.position.y = pulseAnimation.arrowY;
-                }
-              }
-            })
-            .onComplete(() => {
-              // Loop - create new tween
-              if (state.scene.outlineMesh && state.scene.outlineMesh.userData.tween) {
-                state.scene.outlineMesh.userData.tween = createPulseTween();
-              }
-            })
-            .start();
-        })
-        .start();
-    }
-
-    const tween = createPulseTween();
+    const tween = new TWEEN.Tween(pulseAnimation)
+      .to({ scale: 1.2, opacity: 0.8, arrowY: arrowY + 0.15 }, 600)
+      .easing(TWEEN.Easing.Sinusoidal.InOut)
+      .yoyo(true)
+      .repeat(Infinity)
+      .onUpdate(() => {
+        if (state.scene.outlineMesh !== outlineMesh) return;
+        outlineMesh.scale.set(pulseAnimation.scale, pulseAnimation.scale, 1);
+        outlineMesh.material.opacity = pulseAnimation.opacity;
+        arrowMesh.position.y = pulseAnimation.arrowY;
+      })
+      .start();
 
     // Store the tween so we can stop it later
-    state.scene.outlineMesh.userData.tween = tween;
+    outlineMesh.userData.tween = tween;
     
     const validMoves = moves.getValidMoves(l, r, c, state.game.mustContinueJump);
     validMoves.forEach(move => {
@@ -1408,7 +1481,7 @@ const visual = {
 };
 
 const animations = {
-  movePiece(mesh, targetPos, duration = 300) {
+  movePiece(mesh, targetPos, duration = CONFIG.ANIMATION?.MOVE_DURATION_MS ?? 300) {
     return new Promise(resolve => {
       const start = { 
         x: mesh.position.x, 
@@ -1463,7 +1536,7 @@ const animations = {
     });
   },
   
-  capturePiece(mesh, duration = 100) {
+  capturePiece(mesh, duration = CONFIG.ANIMATION?.CAPTURE_DURATION_MS ?? 100) {
     return new Promise(resolve => {
       const start = { 
         scale: 1, 
@@ -1482,7 +1555,7 @@ const animations = {
     });
   },
   
-  crownKing(mesh, duration = 300) {
+  crownKing(mesh, duration = CONFIG.ANIMATION?.CROWN_DURATION_MS ?? 300) {
     return new Promise(resolve => {
       // Create the crown band
       const band = new THREE.Mesh(geometries.kingBand, materials.gold);
@@ -1561,6 +1634,13 @@ const game = {
       if (state.game.isMultiplayer && !isRemote) network.sendWin('r');
       return true;
     }
+
+    if (state.game.currentPlayer && !moves.hasAnyLegalMove(state.game.currentPlayer)) {
+      const winner = state.game.currentPlayer === 'r' ? 'b' : 'r';
+      this.showWinScreen(winner, isRemote);
+      if (state.game.isMultiplayer && !isRemote) network.sendWin(winner);
+      return true;
+    }
     
     return false;
   },
@@ -1570,7 +1650,9 @@ const game = {
     if (state.game.isMultiplayer) {
       text = winner === state.game.myColor ? "You Won! 🎉" : `${state.player.opponentName} Wins! 🏆`;
     } else {
-      text = winner === 'r' ? "Red Wins!" : "Black Wins!";
+      const redName = CONFIG.GAME.PLAYERS?.RED_NAME || "Red";
+      const blackName = CONFIG.GAME.PLAYERS?.BLACK_NAME || "Black";
+      text = winner === 'r' ? `${redName} Wins!` : `${blackName} Wins!`;
     }
     
     if (winner === 'r') {
@@ -1592,18 +1674,20 @@ const game = {
 // ==================== UI ====================
 const ui = {
   updateNames() {
-    const getPlayerName = (isMyColor) => {
+    const redLabel = CONFIG.GAME.PLAYERS?.RED_NAME || "Red";
+    const blackLabel = CONFIG.GAME.PLAYERS?.BLACK_NAME || "Black";
+    const getPlayerName = (isMyColor, defaultLabel) => {
       if (!state.game.isMultiplayer) {
-        return isMyColor ? "Red" : "Black";
+        return defaultLabel;
       }
       if (isMyColor && state.player.displayName) {
         return `${state.player.displayName} (You)`;
       }
-      return state.player.opponentName || (isMyColor ? "Red" : "Black");
+      return state.player.opponentName || defaultLabel;
     };
 
-    dom.redName.textContent = getPlayerName(state.game.myColor === 'r');
-    dom.blackName.textContent = getPlayerName(state.game.myColor === 'b');
+    dom.redName.textContent = getPlayerName(state.game.myColor === 'r', redLabel);
+    dom.blackName.textContent = getPlayerName(state.game.myColor === 'b', blackLabel);
   },
 
   updateSidebar() {
@@ -1756,18 +1840,8 @@ const network = {
     if (state.network.pc) return;
     
     state.network.pc = new RTCPeerConnection({
-      iceServers: [
-        // Cloudflare - Very reliable
+      iceServers: CONFIG.ICE_SERVERS || [
         { urls: 'stun:stun.cloudflare.com:3478' },
-        // Twilio - Enterprise grade
-        { urls: 'stun:global.stun.twilio.com:3478' },
-        // Metered - Free and reliable
-        { urls: 'stun:stun.relay.metered.ca:80' },
-        // OpenRelay - Open source project
-        { urls: 'stun:openrelay.metered.ca:80' },
-        // Stunprotocol.org - Reference implementation
-        { urls: 'stun:stun.stunprotocol.org:3478' },
-        // L.google as fallback (keep one for compatibility)
         { urls: 'stun:stun.l.google.com:19302' }
       ],
       iceCandidatePoolSize: 10
@@ -2118,6 +2192,7 @@ function onClick(event) {
           state.game.selectedPiece.l === l && 
           state.game.selectedPiece.r === r && 
           state.game.selectedPiece.c === c) {
+        if (state.game.mustContinueJump) return;
         state.game.selectedPiece = null;
         visual.clearHighlights();
       } else {
@@ -2313,15 +2388,19 @@ dom.viewToggle.addEventListener('click', () => {
 });
 
 // Mute toggle
-dom.muteButton.addEventListener('click', () => {
-  state.audio.muted = !state.audio.muted;
+function applyMuteState() {
   dom.unmutedIcon.style.display = state.audio.muted ? 'none' : 'block';
   dom.mutedIcon.style.display = state.audio.muted ? 'block' : 'none';
-  
-  // Mute all audio elements
   Object.values(dom.sfx).forEach(sfx => {
     sfx.muted = state.audio.muted;
   });
+}
+
+applyMuteState();
+
+dom.muteButton.addEventListener('click', () => {
+  state.audio.muted = !state.audio.muted;
+  applyMuteState();
 });
 
 // ==================== AUTO-JOIN IF ?room=XYZ IN URL ====================
