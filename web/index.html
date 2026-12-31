@@ -942,11 +942,23 @@ body.theme-christmas.layout-bottom #sidebar {
     </g>
   </svg>
   <h1 id="startupTitle">Real&#x2011;Time&#x2011;Checkers</h1>
-  <button id="localBtn">Local Multiplayer</button>
+  <button id="singlePlayerBtn">Single Player</button>
+  <button id="multiplayerBtn">Multiplayer</button>
+  <button id="replaysBtn">Replays</button>
+</div>
+
+<div id="singlePlayerModal" class="modal">
+  <h1>Single Player</h1>
   <button id="computerBtn">vs Computer</button>
   <button id="aiVsAiBtn">AI vs AI</button>
+  <button id="backFromSinglePlayerBtn">Back</button>
+</div>
+
+<div id="multiplayerModal" class="modal">
+  <h1>Multiplayer</h1>
+  <button id="localBtn">Local Multiplayer</button>
   <button id="webrtcBtn">Online Multiplayer</button>
-  <button id="replaysBtn">Replays</button>
+  <button id="backFromMultiplayerBtn">Back</button>
 </div>
 
 <div id="computerModal" class="modal">
@@ -1195,6 +1207,8 @@ const dom = {
   
   modals: {
     startup: document.getElementById('startupModal'),
+    singlePlayer: document.getElementById('singlePlayerModal'),
+    multiplayer: document.getElementById('multiplayerModal'),
     computer: document.getElementById('computerModal'),
     aiVsAi: document.getElementById('aiVsAiModal'),
     webrtc: document.getElementById('webrtcModal'),
@@ -1206,6 +1220,10 @@ const dom = {
   },
   
   buttons: {
+    singlePlayer: document.getElementById('singlePlayerBtn'),
+    multiplayer: document.getElementById('multiplayerBtn'),
+    backFromSinglePlayer: document.getElementById('backFromSinglePlayerBtn'),
+    backFromMultiplayer: document.getElementById('backFromMultiplayerBtn'),
     local: document.getElementById('localBtn'),
     computer: document.getElementById('computerBtn'),
     aiVsAi: document.getElementById('aiVsAiBtn'),
@@ -4180,15 +4198,34 @@ window.addEventListener('load', () => {
   utils.setFavicon(state.game?.currentPlayer === 'b' ? 'black' : 'red');
 });
 
-// Play the move sound when clicking buttons on the main menu (not in-game buttons)
-dom.modals.startup.addEventListener('click', (event) => {
-  const btn = event.target.closest('button');
-  if (!btn || btn.disabled) return;
-  dom.sfx.move.currentTime = 0;
-  dom.sfx.move.play().catch(e => console.log('Audio play failed:', e));
+// Play the move sound when clicking buttons in any menu modal (not in-game buttons)
+Object.values(dom.modals).forEach((modal) => {
+  if (!modal) return;
+  modal.addEventListener('click', (event) => {
+    const btn = event.target.closest('button');
+    if (!btn || btn.disabled) return;
+    dom.sfx.move.currentTime = 0;
+    dom.sfx.move.play().catch(e => console.log('Audio play failed:', e));
+  });
 });
 
 // Menu buttons
+dom.buttons.singlePlayer.addEventListener('click', () => {
+  utils.showModal('singlePlayer');
+});
+
+dom.buttons.backFromSinglePlayer.addEventListener('click', () => {
+  utils.showModal('startup');
+});
+
+dom.buttons.multiplayer.addEventListener('click', () => {
+  utils.showModal('multiplayer');
+});
+
+dom.buttons.backFromMultiplayer.addEventListener('click', () => {
+  utils.showModal('startup');
+});
+
 dom.buttons.local.addEventListener('click', () => {
   utils.hideAllModals();
   state.game.isMultiplayer = false;
@@ -4208,7 +4245,7 @@ dom.buttons.aiVsAi.addEventListener('click', () => {
 });
 
 dom.buttons.backFromAiVsAi.addEventListener('click', () => {
-  utils.showModal('startup');
+  utils.showModal('singlePlayer');
 });
 
 dom.buttons.startAiVsAi.addEventListener('click', () => {
@@ -4239,7 +4276,7 @@ dom.buttons.aiSpeed.addEventListener('change', () => {
 });
 
 dom.buttons.backFromComputer.addEventListener('click', () => {
-  utils.showModal('startup');
+  utils.showModal('singlePlayer');
 });
 
 dom.buttons.difficultyBtns.forEach(btn => {
@@ -4266,7 +4303,7 @@ dom.buttons.webrtc.addEventListener('click', () => {
 dom.buttons.back.addEventListener('click', () => {
   network.cleanup();
   state.game.isMultiplayer = false;
-  utils.showModal('startup');
+  utils.showModal('multiplayer');
 });
 
 dom.buttons.cancelWaiting.addEventListener('click', () => {
