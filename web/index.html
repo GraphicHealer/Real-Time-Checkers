@@ -681,16 +681,19 @@ body.mobile-ui:not(.layout-bottom) #rotate2dBtn {
 }
 
 #logoSantaHat,
-#logoSnowflakes {
+#logoSnowflakes,
+#logoCookiePiece {
   display: none;
 }
 
-body.theme-christmas #logoGoldCrown {
+body.theme-christmas #logoGoldCrown,
+body.theme-christmas #logoDefaultPiece {
   display: none;
 }
 
 body.theme-christmas #logoSantaHat,
-body.theme-christmas #logoSnowflakes {
+body.theme-christmas #logoSnowflakes,
+body.theme-christmas #logoCookiePiece {
   display: block;
 }
 
@@ -866,6 +869,21 @@ body.theme-christmas.layout-bottom #sidebar {
         <stop offset="45%" stop-color="#c41919"/>
         <stop offset="100%" stop-color="#5e0505"/>
       </linearGradient>
+      <radialGradient id="cookieTop" cx="38%" cy="32%" r="65%">
+        <stop offset="0%" stop-color="#f0d39a"/>
+        <stop offset="65%" stop-color="#d9aa60"/>
+        <stop offset="100%" stop-color="#be8742"/>
+      </radialGradient>
+      <linearGradient id="cookieSide" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#9e6b2b"/>
+        <stop offset="45%" stop-color="#e5bc78"/>
+        <stop offset="100%" stop-color="#87581f"/>
+      </linearGradient>
+      <radialGradient id="cookieIcing" cx="38%" cy="32%" r="65%">
+        <stop offset="0%" stop-color="#ef4444"/>
+        <stop offset="65%" stop-color="#c81e1e"/>
+        <stop offset="100%" stop-color="#8b0000"/>
+      </radialGradient>
       <linearGradient id="goldCrown" x1="0%" y1="0%" x2="100%" y2="100%">
         <stop offset="0%" stop-color="#fff099"/>
         <stop offset="50%" stop-color="#ffd700"/>
@@ -881,9 +899,20 @@ body.theme-christmas.layout-bottom #sidebar {
     <!-- Kinged 3D Checker Piece -->
     <g id="logoChecker" transform="translate(70, 82) scale(2.45) translate(-67, -75)">
       <ellipse cx="67" cy="88" rx="19" ry="7.4" fill="rgba(0,0,0,0.4)"/>
-      <path d="M49 73 L49 82.5 A18 7.2 0 0 0 85 82.5 L85 73 Z" fill="url(#checkerSide)" stroke="#4a0404" stroke-width="1"/>
-      <ellipse cx="67" cy="73" rx="18" ry="7.2" fill="url(#checkerTop)" stroke="#ff8a8a" stroke-width="0.9"/>
-      <ellipse cx="67" cy="73" rx="13.5" ry="5.1" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="1.1"/>
+      <g id="logoDefaultPiece">
+        <path d="M49 73 L49 82.5 A18 7.2 0 0 0 85 82.5 L85 73 Z" fill="url(#checkerSide)" stroke="#4a0404" stroke-width="1"/>
+        <ellipse cx="67" cy="73" rx="18" ry="7.2" fill="url(#checkerTop)" stroke="#ff8a8a" stroke-width="0.9"/>
+        <ellipse cx="67" cy="73" rx="13.5" ry="5.1" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="1.1"/>
+      </g>
+      <g id="logoCookiePiece">
+        <path d="M49 73 L49 82.5 A18 7.2 0 0 0 85 82.5 L85 73 Z" fill="url(#cookieSide)" stroke="#7a4d19" stroke-width="1"/>
+        <ellipse cx="67" cy="73" rx="18" ry="7.2" fill="url(#cookieTop)" stroke="#f5deb3" stroke-width="0.8"/>
+        <ellipse cx="67" cy="73" rx="14.4" ry="5.5" fill="url(#cookieIcing)" stroke="#8b0000" stroke-width="0.5"/>
+        <line x1="56.5" y1="74.8" x2="59" y2="75.5" stroke="#ffffff" stroke-width="1.1" stroke-linecap="round"/>
+        <line x1="62" y1="76.3" x2="64.6" y2="76.1" stroke="#2f9e44" stroke-width="1.1" stroke-linecap="round"/>
+        <line x1="69.5" y1="76.2" x2="72" y2="75.6" stroke="#ffd43b" stroke-width="1.1" stroke-linecap="round"/>
+        <line x1="75" y1="74.9" x2="77.2" y2="74.1" stroke="#ffffff" stroke-width="1.1" stroke-linecap="round"/>
+      </g>
 
       <!-- Default Gold King Crown Ring -->
       <g id="logoGoldCrown">
@@ -1354,9 +1383,151 @@ const geometries = {
   validMove: new THREE.CylinderGeometry(0.35, 0.35, 0.15, 32)
 };
 
+function createChristmasCookieMaterials(variant) {
+  const isRed = variant === 'r';
+  const doughLight = isRed ? '#e5bc78' : '#734b30';
+  const doughMid = isRed ? '#d9aa60' : '#633e26';
+  const doughEdge = isRed ? '#be8742' : '#4b2d1a';
+  const crumbDark = isRed ? 'rgba(138, 86, 28, 0.28)' : 'rgba(38, 18, 8, 0.35)';
+  const crumbLight = isRed ? 'rgba(255, 240, 205, 0.3)' : 'rgba(165, 118, 82, 0.26)';
+  const icingCenter = isRed ? '#d62828' : '#242020';
+  const icingEdge = isRed ? '#9e141c' : '#121010';
+  const icingSheen = isRed ? 'rgba(255, 175, 175, 0.35)' : 'rgba(255, 255, 255, 0.16)';
+  const sprinklePalette = isRed
+    ? ['#ffffff', '#2f9e44', '#ffd43b', '#f8f9fa']
+    : ['#ffffff', '#e03131', '#37b24d', '#ffd43b'];
+
+  let seed = isRed ? 1337 : 4242;
+  const rand = () => {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return seed / 0x100000000;
+  };
+
+  // Baked sugar-cookie side crust texture
+  const sideCanvas = document.createElement('canvas');
+  sideCanvas.width = 256;
+  sideCanvas.height = 64;
+  const sCtx = sideCanvas.getContext('2d');
+  const sideGrad = sCtx.createLinearGradient(0, 0, 0, 64);
+  sideGrad.addColorStop(0, doughEdge);
+  sideGrad.addColorStop(0.22, doughLight);
+  sideGrad.addColorStop(0.78, doughMid);
+  sideGrad.addColorStop(1, doughEdge);
+  sCtx.fillStyle = sideGrad;
+  sCtx.fillRect(0, 0, 256, 64);
+  for (let i = 0; i < 160; i++) {
+    sCtx.fillStyle = rand() > 0.45 ? crumbDark : crumbLight;
+    sCtx.beginPath();
+    sCtx.arc(rand() * 256, rand() * 64, 0.8 + rand() * 1.9, 0, Math.PI * 2);
+    sCtx.fill();
+  }
+  const sideTex = new THREE.CanvasTexture(sideCanvas);
+  sideTex.wrapS = THREE.RepeatWrapping;
+
+  // Baked sugar-cookie top with scalloped colored icing and holiday sprinkles
+  const topCanvas = document.createElement('canvas');
+  topCanvas.width = 256;
+  topCanvas.height = 256;
+  const tCtx = topCanvas.getContext('2d');
+  const cx = 128;
+  const cy = 128;
+
+  const baseGrad = tCtx.createRadialGradient(cx, cy, 30, cx, cy, 128);
+  baseGrad.addColorStop(0, doughLight);
+  baseGrad.addColorStop(0.78, doughMid);
+  baseGrad.addColorStop(1, doughEdge);
+  tCtx.fillStyle = baseGrad;
+  tCtx.fillRect(0, 0, 256, 256);
+
+  for (let i = 0; i < 220; i++) {
+    const a = rand() * Math.PI * 2;
+    const rad = Math.sqrt(rand()) * 124;
+    tCtx.fillStyle = rand() > 0.45 ? crumbDark : crumbLight;
+    tCtx.beginPath();
+    tCtx.arc(cx + Math.cos(a) * rad, cy + Math.sin(a) * rad, 0.9 + rand() * 1.8, 0, Math.PI * 2);
+    tCtx.fill();
+  }
+
+  // Hand-spread scalloped icing puddle
+  const traceIcing = (scale = 1) => {
+    tCtx.beginPath();
+    const steps = 64;
+    for (let i = 0; i <= steps; i++) {
+      const a = (i / steps) * Math.PI * 2;
+      const wobble =
+        Math.sin(a * 7 + (isRed ? 0.3 : 1.1)) * 3.5 +
+        Math.cos(a * 11 + (isRed ? 1.7 : 0.4)) * 2.0;
+      const r = (98 + wobble) * scale;
+      const x = cx + Math.cos(a) * r;
+      const y = cy + Math.sin(a) * r;
+      if (i === 0) tCtx.moveTo(x, y);
+      else tCtx.lineTo(x, y);
+    }
+    tCtx.closePath();
+  };
+
+  // Subtle shadow under icing rim
+  tCtx.save();
+  tCtx.translate(1.5, 2.5);
+  traceIcing(1.01);
+  tCtx.fillStyle = 'rgba(0, 0, 0, 0.22)';
+  tCtx.fill();
+  tCtx.restore();
+
+  traceIcing(1);
+  const icingGrad = tCtx.createRadialGradient(cx - 20, cy - 20, 12, cx, cy, 105);
+  icingGrad.addColorStop(0, icingCenter);
+  icingGrad.addColorStop(0.85, icingCenter);
+  icingGrad.addColorStop(1, icingEdge);
+  tCtx.fillStyle = icingGrad;
+  tCtx.fill();
+
+  // Soft glossy highlight arc on icing
+  tCtx.save();
+  traceIcing(0.92);
+  tCtx.clip();
+  tCtx.strokeStyle = icingSheen;
+  tCtx.lineWidth = 10;
+  tCtx.lineCap = 'round';
+  tCtx.beginPath();
+  tCtx.arc(cx - 10, cy - 10, 68, Math.PI * 1.1, Math.PI * 1.55);
+  tCtx.stroke();
+  tCtx.restore();
+
+  // Festive sugar sprinkles
+  for (let i = 0; i < 34; i++) {
+    const a = rand() * Math.PI * 2;
+    const rad = 14 + Math.sqrt(rand()) * 72;
+    const sx = cx + Math.cos(a) * rad;
+    const sy = cy + Math.sin(a) * rad;
+    const rot = rand() * Math.PI;
+    tCtx.save();
+    tCtx.translate(sx, sy);
+    tCtx.rotate(rot);
+    tCtx.strokeStyle = sprinklePalette[i % sprinklePalette.length];
+    tCtx.lineWidth = 4;
+    tCtx.lineCap = 'round';
+    tCtx.beginPath();
+    tCtx.moveTo(-3.5, 0);
+    tCtx.lineTo(3.5, 0);
+    tCtx.stroke();
+    tCtx.restore();
+  }
+
+  const topTex = new THREE.CanvasTexture(topCanvas);
+  const sideMat = new THREE.MeshPhongMaterial({ map: sideTex, shininess: 10 });
+  const topMat = new THREE.MeshPhongMaterial({ map: topTex, shininess: 50, specular: 0x333333 });
+  const bottomMat = new THREE.MeshPhongMaterial({ color: isRed ? 0xc48f48 : 0x54341e, shininess: 8 });
+  return [sideMat, topMat, bottomMat];
+}
+
 const materials = {
-  red: new THREE.MeshPhongMaterial({ color: CONFIG.COLORS.RED }),
-  black: new THREE.MeshPhongMaterial({ color: CONFIG.COLORS.BLACK }),
+  red: holiday.isChristmas
+    ? createChristmasCookieMaterials('r')
+    : new THREE.MeshPhongMaterial({ color: CONFIG.COLORS.RED }),
+  black: holiday.isChristmas
+    ? createChristmasCookieMaterials('b')
+    : new THREE.MeshPhongMaterial({ color: CONFIG.COLORS.BLACK }),
   gold: new THREE.MeshPhongMaterial({ color: CONFIG.COLORS.GOLD }),
   santaRed: new THREE.MeshPhongMaterial({
     color: holiday.config.SANTA_HAT_RED ?? 0xd62828,
@@ -1455,9 +1626,17 @@ const utils = {
     const radiusY = 10;
 
     // --- Base colors ---
-    const baseColor = utils.isRed(color) ? "#c62828" : "#111";
-    const sideColor = utils.isRed(color) ? "#8b1a1a" : "#000";
-    const edgeHighlight = utils.isRed(color) ? "#ff6b6b" : "#444";
+    const isRedPiece = utils.isRed(color);
+    const isCookie = Boolean(holiday?.isChristmas);
+    const baseColor = isCookie
+      ? (isRedPiece ? "#d9aa60" : "#633e26")
+      : (isRedPiece ? "#c62828" : "#111");
+    const sideColor = isCookie
+      ? (isRedPiece ? "#a87432" : "#432716")
+      : (isRedPiece ? "#8b1a1a" : "#000");
+    const edgeHighlight = isCookie
+      ? (isRedPiece ? "#f0d39a" : "#805538")
+      : (isRedPiece ? "#ff6b6b" : "#444");
 
     // --- Shadow below the piece ---
     ctx.beginPath();
@@ -1489,16 +1668,44 @@ const utils = {
     ctx.ellipse(size / 2, topY, radiusX, radiusY, 0, 0, Math.PI * 2);
     ctx.fillStyle = topGrad;
     ctx.fill();
-    ctx.strokeStyle = "#888";
+    ctx.strokeStyle = isCookie ? sideColor : "#888";
     ctx.lineWidth = 2;
     ctx.stroke();
 
-    // --- Optional rim highlight ---
-    ctx.beginPath();
-    ctx.ellipse(size / 2, topY - 1, radiusX * 0.9, radiusY * 0.8, 0, 0, Math.PI * 2);
-    ctx.strokeStyle = "rgba(255,255,255,0.15)";
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
+    if (isCookie) {
+      // Colored icing puddle on top of the cookie
+      const icingGrad = ctx.createRadialGradient(
+        size * 0.45, topY - 2, 2,
+        size / 2, topY, radiusX * 0.82
+      );
+      icingGrad.addColorStop(0, isRedPiece ? "#ef4444" : "#2c2626");
+      icingGrad.addColorStop(1, isRedPiece ? "#9e141c" : "#110f0f");
+      ctx.beginPath();
+      ctx.ellipse(size / 2, topY, radiusX * 0.8, radiusY * 0.78, 0, 0, Math.PI * 2);
+      ctx.fillStyle = icingGrad;
+      ctx.fill();
+
+      // Festive sprinkles
+      const sprinkles = isRedPiece
+        ? [[22, 16, "#ffffff"], [31, 21, "#2f9e44"], [41, 17, "#ffd43b"], [35, 14, "#ffffff"]]
+        : [[22, 16, "#ffffff"], [31, 21, "#e03131"], [41, 17, "#37b24d"], [35, 14, "#ffd43b"]];
+      ctx.lineWidth = 2.4;
+      ctx.lineCap = "round";
+      for (const [sx, sy, sc] of sprinkles) {
+        ctx.strokeStyle = sc;
+        ctx.beginPath();
+        ctx.moveTo(sx - 2, sy);
+        ctx.lineTo(sx + 2, sy + 0.8);
+        ctx.stroke();
+      }
+    } else {
+      // --- Optional rim highlight ---
+      ctx.beginPath();
+      ctx.ellipse(size / 2, topY - 1, radiusX * 0.9, radiusY * 0.8, 0, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(255,255,255,0.15)";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    }
 
     // --- Winner gold ring overlay ---
     if (isWinner) {
@@ -2079,9 +2286,11 @@ const moves = {
         state.scene.pieceMeshes[utils.getPieceMeshKey(to.l, to.r, to.c)] = mesh;
       }
       
-      // Play Move sound effect
-      dom.sfx.move.currentTime = 0;
-      dom.sfx.move.play().catch(e => console.log('Audio play failed:', e));
+      // Play Move sound effect (only on non-capture moves)
+      if (move.captures.length === 0) {
+        dom.sfx.move.currentTime = 0;
+        dom.sfx.move.play().catch(e => console.log('Audio play failed:', e));
+      }
 
       if (movedPiece && movedPiece.king && mesh && !mesh.userData.kingBand) {
         dom.sfx.king.currentTime = 0;
@@ -2247,6 +2456,7 @@ const visual = {
         color: CONFIG.COLORS.HIGHLIGHT,
         transparent: true,
         opacity: 0.5,
+        depthWrite: false,
         side: THREE.DoubleSide
       })
     );
@@ -2265,14 +2475,14 @@ const visual = {
     const arrowY = mesh.position.y + arrowHeight;
     
     const arrowShape = new THREE.Shape();
-    arrowShape.moveTo(0, 0.2);      // Top point
-    arrowShape.lineTo(-0.15, 0);    // Bottom left
+    arrowShape.moveTo(0, -0.2);     // Bottom tip (pointing down at piece)
+    arrowShape.lineTo(-0.15, 0);    // Head left
     arrowShape.lineTo(-0.05, 0);    // Shaft left
-    arrowShape.lineTo(-0.05, -0.3); // Shaft bottom left
-    arrowShape.lineTo(0.05, -0.3);  // Shaft bottom right
+    arrowShape.lineTo(-0.05, 0.3);  // Shaft top left
+    arrowShape.lineTo(0.05, 0.3);   // Shaft top right
     arrowShape.lineTo(0.05, 0);     // Shaft right
-    arrowShape.lineTo(0.15, 0);     // Bottom right
-    arrowShape.lineTo(0, 0.2);      // Back to top
+    arrowShape.lineTo(0.15, 0);     // Head right
+    arrowShape.lineTo(0, -0.2);     // Back to tip
     
     const arrowGeometry = new THREE.ShapeGeometry(arrowShape);
     const arrowMesh = new THREE.Mesh(
@@ -2280,14 +2490,16 @@ const visual = {
       new THREE.MeshBasicMaterial({ 
         color: CONFIG.COLORS.HIGHLIGHT,
         transparent: true,
-        opacity: 0.8,
+        opacity: 0.85,
+        depthTest: false,
+        depthWrite: false,
         side: THREE.DoubleSide
       })
     );
+    arrowMesh.renderOrder = 10;
     
     arrowMesh.position.set(mesh.position.x, arrowY, mesh.position.z);
-    arrowMesh.lookAt(camera.position);
-    arrowMesh.rotation.x = Math.PI; // Face down
+    arrowMesh.quaternion.copy(camera.quaternion);
     scene.add(arrowMesh);
     
     // Store arrow reference
@@ -4544,9 +4756,7 @@ function animate() {
     christmasSnow.update();
   }
   if (state.scene.outlineMesh && state.scene.outlineMesh.userData.arrow) {
-    const arrow = state.scene.outlineMesh.userData.arrow
-    arrow.lookAt(camera.position);
-    arrow.rotateX(Math.PI);
+    state.scene.outlineMesh.userData.arrow.quaternion.copy(camera.quaternion);
   }
   renderer.render(scene, camera);
 }
