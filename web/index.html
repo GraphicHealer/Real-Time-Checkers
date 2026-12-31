@@ -1354,9 +1354,151 @@ const geometries = {
   validMove: new THREE.CylinderGeometry(0.35, 0.35, 0.15, 32)
 };
 
+function createChristmasCookieMaterials(variant) {
+  const isRed = variant === 'r';
+  const doughLight = isRed ? '#e5bc78' : '#734b30';
+  const doughMid = isRed ? '#d9aa60' : '#633e26';
+  const doughEdge = isRed ? '#be8742' : '#4b2d1a';
+  const crumbDark = isRed ? 'rgba(138, 86, 28, 0.28)' : 'rgba(38, 18, 8, 0.35)';
+  const crumbLight = isRed ? 'rgba(255, 240, 205, 0.3)' : 'rgba(165, 118, 82, 0.26)';
+  const icingCenter = isRed ? '#d62828' : '#242020';
+  const icingEdge = isRed ? '#9e141c' : '#121010';
+  const icingSheen = isRed ? 'rgba(255, 175, 175, 0.35)' : 'rgba(255, 255, 255, 0.16)';
+  const sprinklePalette = isRed
+    ? ['#ffffff', '#2f9e44', '#ffd43b', '#f8f9fa']
+    : ['#ffffff', '#e03131', '#37b24d', '#ffd43b'];
+
+  let seed = isRed ? 1337 : 4242;
+  const rand = () => {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return seed / 0x100000000;
+  };
+
+  // Baked sugar-cookie side crust texture
+  const sideCanvas = document.createElement('canvas');
+  sideCanvas.width = 256;
+  sideCanvas.height = 64;
+  const sCtx = sideCanvas.getContext('2d');
+  const sideGrad = sCtx.createLinearGradient(0, 0, 0, 64);
+  sideGrad.addColorStop(0, doughEdge);
+  sideGrad.addColorStop(0.22, doughLight);
+  sideGrad.addColorStop(0.78, doughMid);
+  sideGrad.addColorStop(1, doughEdge);
+  sCtx.fillStyle = sideGrad;
+  sCtx.fillRect(0, 0, 256, 64);
+  for (let i = 0; i < 160; i++) {
+    sCtx.fillStyle = rand() > 0.45 ? crumbDark : crumbLight;
+    sCtx.beginPath();
+    sCtx.arc(rand() * 256, rand() * 64, 0.8 + rand() * 1.9, 0, Math.PI * 2);
+    sCtx.fill();
+  }
+  const sideTex = new THREE.CanvasTexture(sideCanvas);
+  sideTex.wrapS = THREE.RepeatWrapping;
+
+  // Baked sugar-cookie top with scalloped colored icing and holiday sprinkles
+  const topCanvas = document.createElement('canvas');
+  topCanvas.width = 256;
+  topCanvas.height = 256;
+  const tCtx = topCanvas.getContext('2d');
+  const cx = 128;
+  const cy = 128;
+
+  const baseGrad = tCtx.createRadialGradient(cx, cy, 30, cx, cy, 128);
+  baseGrad.addColorStop(0, doughLight);
+  baseGrad.addColorStop(0.78, doughMid);
+  baseGrad.addColorStop(1, doughEdge);
+  tCtx.fillStyle = baseGrad;
+  tCtx.fillRect(0, 0, 256, 256);
+
+  for (let i = 0; i < 220; i++) {
+    const a = rand() * Math.PI * 2;
+    const rad = Math.sqrt(rand()) * 124;
+    tCtx.fillStyle = rand() > 0.45 ? crumbDark : crumbLight;
+    tCtx.beginPath();
+    tCtx.arc(cx + Math.cos(a) * rad, cy + Math.sin(a) * rad, 0.9 + rand() * 1.8, 0, Math.PI * 2);
+    tCtx.fill();
+  }
+
+  // Hand-spread scalloped icing puddle
+  const traceIcing = (scale = 1) => {
+    tCtx.beginPath();
+    const steps = 64;
+    for (let i = 0; i <= steps; i++) {
+      const a = (i / steps) * Math.PI * 2;
+      const wobble =
+        Math.sin(a * 7 + (isRed ? 0.3 : 1.1)) * 3.5 +
+        Math.cos(a * 11 + (isRed ? 1.7 : 0.4)) * 2.0;
+      const r = (98 + wobble) * scale;
+      const x = cx + Math.cos(a) * r;
+      const y = cy + Math.sin(a) * r;
+      if (i === 0) tCtx.moveTo(x, y);
+      else tCtx.lineTo(x, y);
+    }
+    tCtx.closePath();
+  };
+
+  // Subtle shadow under icing rim
+  tCtx.save();
+  tCtx.translate(1.5, 2.5);
+  traceIcing(1.01);
+  tCtx.fillStyle = 'rgba(0, 0, 0, 0.22)';
+  tCtx.fill();
+  tCtx.restore();
+
+  traceIcing(1);
+  const icingGrad = tCtx.createRadialGradient(cx - 20, cy - 20, 12, cx, cy, 105);
+  icingGrad.addColorStop(0, icingCenter);
+  icingGrad.addColorStop(0.85, icingCenter);
+  icingGrad.addColorStop(1, icingEdge);
+  tCtx.fillStyle = icingGrad;
+  tCtx.fill();
+
+  // Soft glossy highlight arc on icing
+  tCtx.save();
+  traceIcing(0.92);
+  tCtx.clip();
+  tCtx.strokeStyle = icingSheen;
+  tCtx.lineWidth = 10;
+  tCtx.lineCap = 'round';
+  tCtx.beginPath();
+  tCtx.arc(cx - 10, cy - 10, 68, Math.PI * 1.1, Math.PI * 1.55);
+  tCtx.stroke();
+  tCtx.restore();
+
+  // Festive sugar sprinkles
+  for (let i = 0; i < 34; i++) {
+    const a = rand() * Math.PI * 2;
+    const rad = 14 + Math.sqrt(rand()) * 72;
+    const sx = cx + Math.cos(a) * rad;
+    const sy = cy + Math.sin(a) * rad;
+    const rot = rand() * Math.PI;
+    tCtx.save();
+    tCtx.translate(sx, sy);
+    tCtx.rotate(rot);
+    tCtx.strokeStyle = sprinklePalette[i % sprinklePalette.length];
+    tCtx.lineWidth = 4;
+    tCtx.lineCap = 'round';
+    tCtx.beginPath();
+    tCtx.moveTo(-3.5, 0);
+    tCtx.lineTo(3.5, 0);
+    tCtx.stroke();
+    tCtx.restore();
+  }
+
+  const topTex = new THREE.CanvasTexture(topCanvas);
+  const sideMat = new THREE.MeshPhongMaterial({ map: sideTex, shininess: 10 });
+  const topMat = new THREE.MeshPhongMaterial({ map: topTex, shininess: 50, specular: 0x333333 });
+  const bottomMat = new THREE.MeshPhongMaterial({ color: isRed ? 0xc48f48 : 0x54341e, shininess: 8 });
+  return [sideMat, topMat, bottomMat];
+}
+
 const materials = {
-  red: new THREE.MeshPhongMaterial({ color: CONFIG.COLORS.RED }),
-  black: new THREE.MeshPhongMaterial({ color: CONFIG.COLORS.BLACK }),
+  red: holiday.isChristmas
+    ? createChristmasCookieMaterials('r')
+    : new THREE.MeshPhongMaterial({ color: CONFIG.COLORS.RED }),
+  black: holiday.isChristmas
+    ? createChristmasCookieMaterials('b')
+    : new THREE.MeshPhongMaterial({ color: CONFIG.COLORS.BLACK }),
   gold: new THREE.MeshPhongMaterial({ color: CONFIG.COLORS.GOLD }),
   santaRed: new THREE.MeshPhongMaterial({
     color: holiday.config.SANTA_HAT_RED ?? 0xd62828,
