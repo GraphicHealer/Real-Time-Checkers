@@ -1008,6 +1008,7 @@ import CONFIG from './config.js';
 import {
   createReplayRecord,
   validateReplay,
+  getReplayStateAt,
   encodeReplayHash,
   decodeReplayHash,
   exportReplayJson,
@@ -1103,7 +1104,9 @@ const state = {
     active: false,
     data: null,
     moves: [],
-    states: [],
+    keyframes: null,
+    keyframeStep: 1,
+    currentState: null,
     index: 0,
     size: CONFIG.BOARD.SIZE,
     layers: CONFIG.BOARD.LAYERS,
@@ -2983,7 +2986,9 @@ const replays = {
     state.replay.active = true;
     state.replay.data = validated.replay;
     state.replay.moves = validated.moves;
-    state.replay.states = validated.states;
+    state.replay.keyframes = validated.keyframes;
+    state.replay.keyframeStep = validated.keyframeStep;
+    state.replay.currentState = null;
     state.replay.size = validated.replay.size;
     state.replay.layers = validated.replay.layers;
     state.replay.index = 0;
@@ -3007,9 +3012,15 @@ const replays = {
 
   applySnapshot(idx) {
     if (!state.replay.active) return;
-    const clamped = Math.max(0, Math.min(idx, state.replay.states.length - 1));
+    const clamped = Math.max(0, Math.min(idx, state.replay.moves.length));
+    const snap = getReplayStateAt(
+      state.replay,
+      clamped,
+      state.replay.currentState ? state.replay.index : -1,
+      state.replay.currentState
+    );
     state.replay.index = clamped;
-    const snap = state.replay.states[clamped];
+    state.replay.currentState = snap;
 
     pieces.clearAll();
     visual.clearHighlights();
@@ -3048,7 +3059,7 @@ const replays = {
 
   stepForward() {
     if (!state.replay.active) return;
-    if (state.replay.index < state.replay.states.length - 1) {
+    if (state.replay.index < state.replay.moves.length) {
       this.applySnapshot(state.replay.index + 1);
     }
   },
@@ -3062,7 +3073,7 @@ const replays = {
 
   play() {
     if (!state.replay.active) return;
-    if (state.replay.index >= state.replay.states.length - 1) {
+    if (state.replay.index >= state.replay.moves.length) {
       this.applySnapshot(0);
     }
     state.replay.playing = true;
@@ -3080,9 +3091,9 @@ const replays = {
     state.replay.timer = setTimeout(() => {
       state.replay.timer = null;
       if (!state.replay.active || !state.replay.playing) return;
-      if (state.replay.index < state.replay.states.length - 1) {
+      if (state.replay.index < state.replay.moves.length) {
         this.applySnapshot(state.replay.index + 1);
-        if (state.replay.index >= state.replay.states.length - 1) {
+        if (state.replay.index >= state.replay.moves.length) {
           this.pause();
         } else {
           this.scheduleNextStep();
@@ -3108,7 +3119,9 @@ const replays = {
       state.replay.active = false;
       state.replay.data = null;
       state.replay.moves = [];
-      state.replay.states = [];
+      state.replay.keyframes = null;
+      state.replay.keyframeStep = 1;
+      state.replay.currentState = null;
       state.replay.index = 0;
       visual.clearHint();
       if (window.location.hash.startsWith('#replay=')) {
@@ -3125,7 +3138,7 @@ const replays = {
     const show = Boolean(state.replay.active);
     dom.buttons.replayControls.classList.toggle('active', show);
     if (!show) return;
-    const total = Math.max(0, state.replay.states.length - 1);
+    const total = state.replay.moves.length;
     dom.replayStepLabel.textContent = `Move ${state.replay.index} / ${total}`;
     dom.replayDimsLabel.textContent = `${state.replay.size}x${state.replay.size}x${state.replay.layers}`;
     dom.buttons.replayPrev.disabled = state.replay.index <= 0;

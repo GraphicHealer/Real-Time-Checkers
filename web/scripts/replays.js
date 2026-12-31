@@ -16,7 +16,7 @@ export const MAX_ENCODED_PAYLOAD_LENGTH = 64 * 1024;
 export const MAX_REPLAY_BOARD_SIZE = 20;
 export const MAX_REPLAY_BOARD_LAYERS = 12;
 export const MAX_REPLAY_MOVES = 5000;
-export const MAX_REPLAY_TOTAL_CELLS = 500000;
+export const MAX_REPLAY_KEYFRAMES = 16;
 
 function isValidCoord(coord, size, layers) {
   if (!coord || typeof coord !== 'object') return false;
@@ -82,12 +82,10 @@ export function validateReplay(raw, limits = {}) {
   if (moves.length > MAX_REPLAY_MOVES) {
     return { ok: false, error: `Replay exceeds maximum move limit (${MAX_REPLAY_MOVES}).` };
   }
-  if (size * size * layers * (moves.length + 1) > MAX_REPLAY_TOTAL_CELLS) {
-    return { ok: false, error: 'Replay exceeds maximum board-history size limit.' };
-  }
 
   let engineState = createState(size, layers);
-  const states = [engineState];
+  const keyframeStep = Math.max(1, Math.ceil((moves.length + 1) / MAX_REPLAY_KEYFRAMES));
+  const keyframes = new Map([[0, engineState]]);
   const validatedMoves = [];
 
   for (let i = 0; i < moves.length; i++) {
@@ -113,7 +111,9 @@ export function validateReplay(raw, limits = {}) {
 
     validatedMoves.push(matched);
     engineState = applyMove(engineState, matched);
-    states.push(engineState);
+    if ((i + 1) % keyframeStep === 0) {
+      keyframes.set(i + 1, engineState);
+    }
   }
 
   let result = raw.result ?? null;
@@ -148,8 +148,34 @@ export function validateReplay(raw, limits = {}) {
     ok: true,
     replay: normalized,
     moves: validatedMoves,
-    states
+    keyframes,
+    keyframeStep
   };
+}
+
+export function getReplayStateAt(session, index, currentIndex = -1, currentState = null) {
+  const moves = session.moves;
+  const target = Math.max(0, Math.min(index, moves.length));
+  if (currentState && target === currentIndex) {
+    return currentState;
+  }
+  if (currentState && target === currentIndex + 1) {
+    return applyMove(currentState, moves[currentIndex]);
+  }
+  const step = Math.max(1, session.keyframeStep || 1);
+  const baseIdx = Math.floor(target / step) * step;
+  let st = session.keyframes.get(baseIdx);
+  if (!st) {
+    st = session.keyframes.get(0);
+    for (let i = 0; i < target; i++) {
+      st = applyMove(st, moves[i]);
+    }
+    return st;
+  }
+  for (let i = baseIdx; i < target; i++) {
+    st = applyMove(st, moves[i]);
+  }
+  return st;
 }
 
 function toCompactPayload(replay) {
