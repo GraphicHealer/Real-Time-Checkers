@@ -1396,6 +1396,7 @@ function createChristmasCookieGeometry() {
     new THREE.Vector2(0.0, -0.10),
     new THREE.Vector2(0.32, -0.10),
     new THREE.Vector2(0.375, -0.088),
+    new THREE.Vector2(0.375, -0.088), // UV seam separating flat underside from rounded rim
     new THREE.Vector2(0.408, -0.055),
     new THREE.Vector2(0.418, -0.01),
     new THREE.Vector2(0.408, 0.038),
@@ -1409,24 +1410,29 @@ function createChristmasCookieGeometry() {
   const pos = geom.attributes.position;
   const uv = geom.attributes.uv;
   const maxR = 0.435;
+  const profileLen = profile.length;
 
   for (let i = 0; i < pos.count; i++) {
     let x = pos.getX(i);
     const y = pos.getY(i);
     let z = pos.getZ(i);
     const r = Math.hypot(x, z);
+    const isUnderside = (i % profileLen) <= 2;
     if (r > 0.001) {
       const a = Math.atan2(z, x);
       const wobble = 1 + 0.022 * Math.sin(a * 3 + 0.4) + 0.015 * Math.cos(a * 5 + 1.1) + 0.01 * Math.sin(a * 7 + 2.0);
       x *= wobble;
       z *= wobble;
       pos.setXYZ(i, x, y, z);
-      if (y < -0.065) {
-        // Keep underside mapped to baked cookie dough crust rather than top icing
-        uv.setXY(i, 0.5 + 0.46 * Math.cos(a), 0.5 + 0.46 * Math.sin(a));
+      if (isUnderside) {
+        // Keep underside triangles strictly inside the outer baked-dough crust (never crossing the iced center)
+        const uvR = (i % profileLen) === 1 ? 0.025 : 0.035;
+        uv.setXY(i, 0.94 + uvR * Math.cos(a), 0.5 + uvR * Math.sin(a));
       } else {
         uv.setXY(i, 0.5 + x / (2 * maxR), 0.5 + z / (2 * maxR));
       }
+    } else if (isUnderside) {
+      uv.setXY(i, 0.94, 0.5);
     } else {
       uv.setXY(i, 0.5, 0.5);
     }
