@@ -4206,7 +4206,7 @@ Object.values(dom.modals).forEach((modal) => {
     if (!btn || btn.disabled) return;
     dom.sfx.move.currentTime = 0;
     dom.sfx.move.play().catch(e => console.log('Audio play failed:', e));
-  });
+  }, true);
 });
 
 // Menu buttons
