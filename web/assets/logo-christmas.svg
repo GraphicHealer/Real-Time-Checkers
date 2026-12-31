@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 140" width="140" height="140" role="img" aria-label="Real-Time-Checkers Christmas Logo">
+  <defs>
+    <radialGradient id="checkerTop" cx="38%" cy="32%" r="65%">
+      <stop offset="0%" stop-color="#ff6b6b"/>
+      <stop offset="55%" stop-color="#cc1d1d"/>
+      <stop offset="100%" stop-color="#8b0000"/>
+    </radialGradient>
+    <linearGradient id="checkerSide" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#7a0909"/>
+      <stop offset="45%" stop-color="#c41919"/>
+      <stop offset="100%" stop-color="#5e0505"/>
+    </linearGradient>
+    <linearGradient id="santaCap" x1="20%" y1="0%" x2="85%" y2="100%">
+      <stop offset="0%" stop-color="#ef4444"/>
+      <stop offset="65%" stop-color="#c81e1e"/>
+      <stop offset="100%" stop-color="#881313"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Kinged 3D Checker Piece with Santa Hat -->
+  <g transform="translate(70, 82) scale(2.45) translate(-67, -75)">
+    <ellipse cx="67" cy="88" rx="19" ry="7.4" fill="rgba(0,0,0,0.4)"/>
+    <path d="M49 73 L49 82.5 A18 7.2 0 0 0 85 82.5 L85 73 Z" fill="url(#checkerSide)" stroke="#4a0404" stroke-width="1"/>
+    <ellipse cx="67" cy="73" rx="18" ry="7.2" fill="url(#checkerTop)" stroke="#ff8a8a" stroke-width="0.9"/>
+    <ellipse cx="67" cy="73" rx="13.5" ry="5.1" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="1.1"/>
+    <!-- Santa Hat -->
+    <path d="M53 69.5 C55.5 54, 70 46.5, 84 53.5 C79.8 57.5, 79.3 62.5, 80.8 69.5 Z" fill="url(#santaCap)" stroke="#7f1d1d" stroke-width="0.9"/>
+    <ellipse cx="67" cy="70" rx="15" ry="4.8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+    <ellipse cx="67" cy="69.3" rx="12.5" ry="3.1" fill="#ffffff"/>
+    <circle cx="84.8" cy="55" r="4.5" fill="#f8fafc" stroke="#cbd5e1" stroke-width="0.9"/>
+    <circle cx="83.6" cy="53.9" r="1.7" fill="#ffffff"/>
+  </g>
+
+  <!-- Subtle snowflakes -->
+  <g fill="#bae6fd" stroke="#38bdf8" stroke-width="0.5" opacity="0.9">
+    <circle cx="24" cy="24" r="2.2"/>
+    <circle cx="84" cy="14" r="1.9"/>
+    <circle cx="128" cy="74" r="2.0"/>
+    <circle cx="12" cy="76" r="1.8"/>
+    <circle cx="30" cy="122" r="2.0"/>
+    <circle cx="114" cy="120" r="1.9"/>
+  </g>
+</svg>

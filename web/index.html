@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Real-Time-Checkers</title>
 <link id="favicon" rel="icon" type="image/png" href="">
 <audio id="moveSfx" src="audio/move.mp3" preload="auto"></audio>
@@ -28,31 +28,40 @@
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+}
+
 body {
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  overflow: hidden;
 }
 
 #container {
   display: flex;
-  height: 100vh; 
+  height: 100vh;
+  height: 100dvh;
 }
 
 #viewport {
   flex: 1;
   min-width: 0;
+  min-height: 0;
   position: relative;
+  overflow: hidden;
 }
 
 #sidebar {
   width: 260px;
   background: var(--sidebar-bg);
   color: var(--text-color);
-  padding: 20px;
+  padding: 20px calc(20px + env(safe-area-inset-right, 0px)) calc(20px + env(safe-area-inset-bottom, 0px)) 20px;
   display: flex;
   flex-direction: column;
   flex-shrink: 0;
   gap: 10px;
+  overflow-y: auto;
 }
 
 #waitingCode {
@@ -118,11 +127,18 @@ button:disabled {
   background: var(--modal-bg);
   display: none;
   flex-direction: column;
-  justify-content: center;
+  justify-content: safe center;
   align-items: center;
   text-align: center;
+  overflow-y: auto;
+  padding: calc(20px + env(safe-area-inset-top, 0px)) calc(16px + env(safe-area-inset-right, 0px)) calc(20px + env(safe-area-inset-bottom, 0px)) calc(16px + env(safe-area-inset-left, 0px));
+  box-sizing: border-box;
   z-index: 100;
   gap: 20px;
+}
+
+.modal > * {
+  flex-shrink: 0;
 }
 
 .modal.active { 
@@ -139,7 +155,8 @@ button:disabled {
   width: 220px; 
 }
 
-.modal input {
+.modal input,
+.modal select {
   width: 220px;
   padding: 12px;
   font-size: 15px;
@@ -147,6 +164,151 @@ button:disabled {
   border-radius: 4px;
   background: #333;
   color: white;
+  box-sizing: border-box;
+}
+
+.modal-field {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.modal-field label {
+  font-size: 14px;
+  color: #ccc;
+}
+
+.control-panel {
+  display: none;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 6px;
+  background: rgba(255,255,255,0.06);
+}
+
+.control-panel.active {
+  display: flex;
+}
+
+.control-panel .control-row {
+  display: flex;
+  gap: 6px;
+}
+
+.control-panel .control-row button {
+  flex: 1;
+  padding: 8px 6px;
+  font-size: 13px;
+}
+
+.control-panel select {
+  width: 100%;
+  padding: 8px;
+  font-size: 13px;
+  border: 1px solid #555;
+  border-radius: 4px;
+  background: #333;
+  color: white;
+}
+
+.control-panel label {
+  font-size: 12px;
+  color: #ccc;
+}
+
+.control-panel .replay-meta {
+  font-size: 12px;
+  color: #ccc;
+  display: flex;
+  justify-content: space-between;
+}
+
+.replay-status {
+  font-size: 12px;
+  color: #9be7ff;
+  min-height: 16px;
+}
+
+.replay-error {
+  color: #ff8a80;
+  background: rgba(231, 76, 60, 0.18);
+  border: 1px solid rgba(231, 76, 60, 0.5);
+  border-radius: 6px;
+  padding: 10px 14px;
+  max-width: 460px;
+  width: 100%;
+  font-size: 14px;
+  display: none;
+  box-sizing: border-box;
+}
+
+.replay-error.active {
+  display: block;
+}
+
+.replay-list {
+  width: 100%;
+  max-width: 480px;
+  max-height: 280px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.replay-item {
+  background: rgba(255,255,255,0.07);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 6px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: left;
+}
+
+.replay-item-header {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: #eee;
+  gap: 8px;
+}
+
+.replay-item-sub {
+  font-size: 12px;
+  color: #aaa;
+}
+
+.replay-item-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.replay-item-actions button {
+  width: auto;
+  flex: 1;
+  padding: 6px 8px;
+  font-size: 12px;
+}
+
+.replay-import-row {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  max-width: 480px;
+}
+
+.replay-import-row input {
+  flex: 1;
+  width: auto;
+}
+
+.replay-import-row button {
+  width: auto;
+  padding: 10px 14px;
 }
 
 .player-profile {
@@ -186,9 +348,10 @@ button:disabled {
 
 #helpButton,
 #viewToggle,
-#muteButton {
+#muteButton,
+#rotate2dBtn {
   position: absolute;
-  bottom: 20px;
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
   width: 50px;
   height: 50px;
   border-radius: 50%;
@@ -217,9 +380,15 @@ button:disabled {
   right: 90px;
 }
 
+#rotate2dBtn {
+  right: 160px;
+  display: none;
+}
+
 #helpButton:hover,
 #viewToggle:hover,
-#muteButton:hover {
+#muteButton:hover,
+#rotate2dBtn:hover {
   background: var(--primary-btn-hover);
   transform: scale(1.1);
 }
@@ -315,109 +484,245 @@ button:disabled {
   cursor: pointer; 
 }
 
-/* ===== MOBILE STYLES ===== */
-@media (max-width: 700px) {
-  #container {
-    flex-direction: column;
-    height: 100dvh;
-  }
+/* ===== MOBILE & TABLET STYLES ===== */
+body.layout-bottom #container {
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+}
 
-  #viewport {
-    height: calc(100dvh - 120px);
-  }
+body.layout-bottom #viewport {
+  flex: 1;
+  min-height: 0;
+  height: auto;
+}
 
-  #sidebar {
-    width: 100%;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 10px 15px;
-    border-top: 2px solid #333;
-    gap: 10px;
-    position: relative;
-    z-index: 10;
-    height: auto;
-    min-height: fit-content;
-    max-height: 150px;
-  }
+body.layout-bottom #sidebar {
+  width: 100%;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  padding: 10px calc(15px + env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) calc(15px + env(safe-area-inset-left, 0px));
+  border-top: 2px solid #333;
+  gap: 10px;
+  position: relative;
+  z-index: 10;
+  height: auto;
+  min-height: 0;
+  max-height: 45dvh;
+  overflow-y: auto;
+  box-sizing: border-box;
+}
 
-  #sidebar::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 10px;
-    background: linear-gradient(to bottom, rgba(0,0,0,0.4), transparent);
-    pointer-events: none;
-  }
+body.layout-bottom .control-panel {
+  width: 100%;
+  box-sizing: border-box;
+}
 
-  #sidebar h2 {
-    display: none;
-  }
+body.layout-bottom #sidebar::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 10px;
+  background: linear-gradient(to bottom, rgba(0,0,0,0.4), transparent);
+  pointer-events: none;
+}
 
-  #playerList {
-    flex-direction: row;
-    justify-content: center;
-    gap: 12px;
-    width: 100%;
-    margin-top: 0;
-  }
+body.layout-bottom #sidebar h2 {
+  display: none;
+}
 
-  .player-profile {
-    flex: 1;
-    justify-content: center;
-    padding: 6px 8px;
-  }
+body.layout-bottom #playerList {
+  flex-direction: row;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  margin-top: 0;
+}
 
-  #sidebarButtons {
-    flex-direction: row;
-    justify-content: center;
-    gap: 10px;
-    width: 100%;
-    margin-top: 0;
-    border-top: 1px solid rgba(255,255,255,0.1);
-    padding-top: 6px;
-  }
+body.layout-bottom .player-profile {
+  flex: 1;
+  justify-content: center;
+  padding: 6px 8px;
+}
 
-  #newGameBtn,
-  #undoBtn {
-    flex: 1;
-    padding: 10px;
-  }
+body.layout-bottom #sidebarButtons {
+  flex-direction: row;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  margin-top: 0;
+  border-top: 1px solid rgba(255,255,255,0.1);
+  padding-top: 6px;
+}
 
-  #helpButton,
-  #viewToggle,
-  #muteButton,
-  #signalIndicator {
-    bottom: 10px;
-    width: 45px;
-    height: 45px;
-    font-size: 20px;
-  }
+body.layout-bottom #sidebarButtons button {
+  flex: 1;
+  padding: 10px 6px;
+  font-size: 13px;
+  white-space: nowrap;
+}
 
-  #helpButton {
-    left: 10px;
-  }
+body.layout-bottom #helpButton,
+body.layout-bottom #viewToggle,
+body.layout-bottom #muteButton,
+body.layout-bottom #rotate2dBtn {
+  bottom: 10px;
+  width: 45px;
+  height: 45px;
+  font-size: 20px;
+}
 
-  #viewToggle {
-    right: 10px;
-  }
+body.layout-bottom #helpButton {
+  left: calc(10px + env(safe-area-inset-left, 0px));
+}
 
-  #muteButton {
-    right: 65px;
-    bottom: 10px;
-  }
+body.layout-bottom #viewToggle {
+  right: calc(10px + env(safe-area-inset-right, 0px));
+}
 
-  #signalIndicator {
-    right: 0px;
-    top: 0px;
-  }
-  
-  #signalIndicator svg {
-    width: 24px;
-    height: 24px;
-  }
+body.layout-bottom #muteButton {
+  right: calc(65px + env(safe-area-inset-right, 0px));
+  bottom: 10px;
+}
+
+body.layout-bottom #rotate2dBtn {
+  right: calc(120px + env(safe-area-inset-right, 0px));
+  bottom: 10px;
+}
+
+body.layout-bottom #signalIndicator {
+  width: 45px;
+  height: 45px;
+  right: 10px;
+  top: 10px;
+  bottom: auto;
+}
+
+body.layout-bottom #signalIndicator svg {
+  width: 24px;
+  height: 24px;
+}
+
+/* Compact side sidebar for touch devices (tablets / phones) in landscape */
+body.mobile-ui:not(.layout-bottom) #sidebar {
+  width: 220px;
+  padding: 12px calc(12px + env(safe-area-inset-right, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)) 12px;
+  gap: 8px;
+}
+
+body.mobile-ui:not(.layout-bottom) #sidebar h2 {
+  font-size: 18px;
+}
+
+body.mobile-ui:not(.layout-bottom) #playerList {
+  gap: 8px;
+  margin-top: 4px;
+}
+
+body.mobile-ui:not(.layout-bottom) .player-profile {
+  padding: 6px 8px;
+  gap: 8px;
+}
+
+body.mobile-ui:not(.layout-bottom) .checker-piece {
+  width: 26px;
+  height: 26px;
+}
+
+body.mobile-ui:not(.layout-bottom) .player-name {
+  font-size: 14px;
+}
+
+body.mobile-ui:not(.layout-bottom) #sidebarButtons {
+  gap: 8px;
+}
+
+body.mobile-ui:not(.layout-bottom) #sidebarButtons button {
+  padding: 10px 8px;
+  font-size: 14px;
+}
+
+body.mobile-ui:not(.layout-bottom) #helpButton,
+body.mobile-ui:not(.layout-bottom) #viewToggle,
+body.mobile-ui:not(.layout-bottom) #muteButton,
+body.mobile-ui:not(.layout-bottom) #rotate2dBtn {
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  width: 45px;
+  height: 45px;
+  font-size: 20px;
+}
+
+body.mobile-ui:not(.layout-bottom) #helpButton {
+  left: calc(12px + env(safe-area-inset-left, 0px));
+}
+
+body.mobile-ui:not(.layout-bottom) #viewToggle {
+  right: 12px;
+}
+
+body.mobile-ui:not(.layout-bottom) #muteButton {
+  right: 68px;
+}
+
+body.mobile-ui:not(.layout-bottom) #rotate2dBtn {
+  right: 124px;
+}
+
+/* ===== MAIN MENU LOGO & CHRISTMAS THEME UI ===== */
+#gameLogo {
+  width: 118px;
+  height: 118px;
+  flex-shrink: 0;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.55));
+  margin-bottom: -6px;
+}
+
+#logoSantaHat,
+#logoSnowflakes {
+  display: none;
+}
+
+body.theme-christmas #logoGoldCrown {
+  display: none;
+}
+
+body.theme-christmas #logoSantaHat,
+body.theme-christmas #logoSnowflakes {
+  display: block;
+}
+
+body.theme-christmas .modal h1,
+body.theme-christmas #sidebar h2 {
+  color: #fff6db;
+  text-shadow: 0 2px 10px rgba(244, 197, 83, 0.35);
+}
+
+body.theme-christmas .modal button,
+body.theme-christmas #sidebar button {
+  border: 1px solid rgba(255, 232, 179, 0.25);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+}
+
+body.theme-christmas .help-content {
+  border: 1px solid rgba(244, 197, 83, 0.35);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+
+body.theme-christmas .player-profile.active {
+  border-color: #f4c553;
+  box-shadow: 0 0 12px rgba(244, 197, 83, 0.35);
+}
+
+body.theme-christmas #sidebar {
+  border-left: 1px solid rgba(244, 197, 83, 0.2);
+}
+
+body.theme-christmas.layout-bottom #sidebar {
+  border-left: none;
+  border-top: 2px solid rgba(244, 197, 83, 0.3);
 }
 </style>
 </head>
@@ -435,6 +740,12 @@ button:disabled {
       <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
         <circle cx="12" cy="12" r="3"></circle>
+      </svg>
+    </button>
+    <button id="rotate2dBtn" title="Rotate 2D View 90°">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 12a9 9 0 1 1-3-6.7L21 8"></path>
+        <polyline points="21 3 21 8 16 8"></polyline>
       </svg>
     </button>
     <button id="muteButton" title="Toggle Mute">
@@ -470,9 +781,47 @@ button:disabled {
         <div class="player-name" id="blackName">Black Player</div>
       </div>
     </div>
+    <div id="aiControls" class="control-panel">
+      <div class="control-row">
+        <button id="aiPauseBtn">Pause</button>
+        <button id="aiStepBtn" disabled>Step</button>
+      </div>
+      <label for="aiSpeedSelect">Speed</label>
+      <select id="aiSpeedSelect">
+        <option value="0.5">0.5x (Slow)</option>
+        <option value="1" selected>1x (Normal)</option>
+        <option value="2">2x (Fast)</option>
+        <option value="4">4x (Very Fast)</option>
+      </select>
+    </div>
+    <div id="replayControls" class="control-panel">
+      <div class="replay-meta">
+        <span id="replayStepLabel">Move 0 / 0</span>
+        <span id="replayDimsLabel">8x8x3</span>
+      </div>
+      <div class="control-row">
+        <button id="replayPrevBtn" title="Step Backward">Prev</button>
+        <button id="replayPlayBtn">Play</button>
+        <button id="replayNextBtn" title="Step Forward">Next</button>
+      </div>
+      <label for="replaySpeedSelect">Speed</label>
+      <select id="replaySpeedSelect">
+        <option value="0.5">0.5x (Slow)</option>
+        <option value="1" selected>1x (Normal)</option>
+        <option value="2">2x (Fast)</option>
+        <option value="4">4x (Very Fast)</option>
+      </select>
+      <div class="control-row">
+        <button id="replayShareBtn">Copy Link</button>
+        <button id="replayExportBtn">Export File</button>
+      </div>
+      <div id="replayStatus" class="replay-status"></div>
+    </div>
     <div id="sidebarButtons">
+      <button id="hintBtn" style="display:none;">Hint</button>
       <button id="newGameBtn">New Game</button>
       <button id="undoBtn">Undo Move</button>
+      <button id="mainMenuBtn">Main Menu</button>
     </div>
   </div>
 </div>
@@ -505,9 +854,103 @@ button:disabled {
 
 <!-- Modals -->
 <div id="startupModal" class="modal active">
+  <svg id="gameLogo" viewBox="0 0 140 140" role="img" aria-label="Real-Time-Checkers Logo">
+    <defs>
+      <radialGradient id="checkerTop" cx="38%" cy="32%" r="65%">
+        <stop offset="0%" stop-color="#ff6b6b"/>
+        <stop offset="55%" stop-color="#cc1d1d"/>
+        <stop offset="100%" stop-color="#8b0000"/>
+      </radialGradient>
+      <linearGradient id="checkerSide" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#7a0909"/>
+        <stop offset="45%" stop-color="#c41919"/>
+        <stop offset="100%" stop-color="#5e0505"/>
+      </linearGradient>
+      <linearGradient id="goldCrown" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#fff099"/>
+        <stop offset="50%" stop-color="#ffd700"/>
+        <stop offset="100%" stop-color="#b8860b"/>
+      </linearGradient>
+      <linearGradient id="santaCap" x1="20%" y1="0%" x2="85%" y2="100%">
+        <stop offset="0%" stop-color="#ef4444"/>
+        <stop offset="65%" stop-color="#c81e1e"/>
+        <stop offset="100%" stop-color="#881313"/>
+      </linearGradient>
+    </defs>
+
+    <!-- Kinged 3D Checker Piece -->
+    <g id="logoChecker" transform="translate(70, 82) scale(2.45) translate(-67, -75)">
+      <ellipse cx="67" cy="88" rx="19" ry="7.4" fill="rgba(0,0,0,0.4)"/>
+      <path d="M49 73 L49 82.5 A18 7.2 0 0 0 85 82.5 L85 73 Z" fill="url(#checkerSide)" stroke="#4a0404" stroke-width="1"/>
+      <ellipse cx="67" cy="73" rx="18" ry="7.2" fill="url(#checkerTop)" stroke="#ff8a8a" stroke-width="0.9"/>
+      <ellipse cx="67" cy="73" rx="13.5" ry="5.1" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="1.1"/>
+
+      <!-- Default Gold King Crown Ring -->
+      <g id="logoGoldCrown">
+        <ellipse cx="67" cy="70.5" rx="11" ry="4.2" fill="none" stroke="#7a5800" stroke-width="3.6"/>
+        <ellipse cx="67" cy="69.9" rx="11" ry="4.2" fill="none" stroke="url(#goldCrown)" stroke-width="2.7"/>
+        <path d="M58 68.6 Q67 66 76 68.6" fill="none" stroke="#fff9c4" stroke-width="1.1" opacity="0.9"/>
+      </g>
+
+      <!-- Christmas Santa Hat (replaces gold crown when body.theme-christmas is active) -->
+      <g id="logoSantaHat">
+        <path d="M53 69.5 C55.5 54, 70 46.5, 84 53.5 C79.8 57.5, 79.3 62.5, 80.8 69.5 Z" fill="url(#santaCap)" stroke="#7f1d1d" stroke-width="0.9"/>
+        <ellipse cx="67" cy="70" rx="15" ry="4.8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+        <ellipse cx="67" cy="69.3" rx="12.5" ry="3.1" fill="#ffffff"/>
+        <circle cx="84.8" cy="55" r="4.5" fill="#f8fafc" stroke="#cbd5e1" stroke-width="0.9"/>
+        <circle cx="83.6" cy="53.9" r="1.7" fill="#ffffff"/>
+      </g>
+    </g>
+
+    <!-- Subtle Christmas sparkles -->
+    <g id="logoSnowflakes" fill="#e0f2fe" opacity="0.9">
+      <circle cx="24" cy="24" r="2.2"/>
+      <circle cx="84" cy="14" r="1.9"/>
+      <circle cx="128" cy="74" r="2.0"/>
+      <circle cx="12" cy="76" r="1.8"/>
+      <circle cx="30" cy="122" r="2.0"/>
+      <circle cx="114" cy="120" r="1.9"/>
+    </g>
+  </svg>
   <h1 id="startupTitle">Real&#x2011;Time&#x2011;Checkers</h1>
   <button id="localBtn">Local Multiplayer</button>
+  <button id="computerBtn">vs Computer</button>
+  <button id="aiVsAiBtn">AI vs AI</button>
   <button id="webrtcBtn">Online Multiplayer</button>
+  <button id="replaysBtn">Replays</button>
+</div>
+
+<div id="computerModal" class="modal">
+  <h1>vs Computer</h1>
+  <button class="difficulty-btn" data-difficulty="easy">Easy</button>
+  <button class="difficulty-btn" data-difficulty="medium">Medium</button>
+  <button class="difficulty-btn" data-difficulty="hard">Hard</button>
+  <button class="difficulty-btn" data-difficulty="expert">Expert</button>
+  <button id="backFromComputerBtn">Back</button>
+</div>
+
+<div id="aiVsAiModal" class="modal">
+  <h1>AI vs AI</h1>
+  <div class="modal-field">
+    <label for="aiRedDifficulty">Red AI Difficulty</label>
+    <select id="aiRedDifficulty">
+      <option value="easy">Easy</option>
+      <option value="medium" selected>Medium</option>
+      <option value="hard">Hard</option>
+      <option value="expert">Expert</option>
+    </select>
+  </div>
+  <div class="modal-field">
+    <label for="aiBlackDifficulty">Black AI Difficulty</label>
+    <select id="aiBlackDifficulty">
+      <option value="easy">Easy</option>
+      <option value="medium" selected>Medium</option>
+      <option value="hard">Hard</option>
+      <option value="expert">Expert</option>
+    </select>
+  </div>
+  <button id="startAiVsAiBtn">Start Match</button>
+  <button id="backFromAiVsAiBtn">Back</button>
 </div>
 
 <div id="webrtcModal" class="modal">
@@ -529,6 +972,7 @@ button:disabled {
 <div id="waitingModal" class="modal">
   <h1>Waiting for opponent...</h1>
   <p id="waitingCode"></p>
+  <button id="cancelWaitingBtn">Cancel</button>
 </div>
 
 <div id="disconnectedModal" class="modal">
@@ -536,9 +980,23 @@ button:disabled {
   <p style="color:#ccc">Returning to menu in 5 seconds...</p>
 </div>
 
+<div id="replaysModal" class="modal">
+  <h1>Replays</h1>
+  <div id="replayError" class="replay-error"></div>
+  <div id="replayList" class="replay-list"></div>
+  <div class="replay-import-row">
+    <input id="replayLinkInput" placeholder="Paste #replay=... link">
+    <button id="loadReplayLinkBtn">Load Link</button>
+  </div>
+  <input id="replayFileInput" type="file" accept=".json,application/json" style="display:none;">
+  <button id="importReplayFileBtn">Import Replay File</button>
+  <button id="backFromReplaysBtn">Back</button>
+</div>
+
 <div id="winModal" class="modal">
   <h1 id="winText">Game Over</h1>
   <button id="winNewGameBtn">Rematch (New Game)</button>
+  <button id="winWatchReplayBtn">Watch / Share Replay</button>
   <button id="winMainMenuBtn">Main Menu</button>
 </div>
 
@@ -547,16 +1005,32 @@ import * as THREE from './scripts/three.module.js';
 import TWEEN from './scripts/tween.esm.js';
 import { OrbitControls } from './scripts/OrbitControls.js';
 import CONFIG from './config.js';
+import {
+  createReplayRecord,
+  validateReplay,
+  encodeReplayHash,
+  decodeReplayHash,
+  exportReplayJson,
+  importReplayJson,
+  loadSavedReplays,
+  saveReplay,
+  deleteSavedReplay
+} from './scripts/replays.js';
+import {
+  createState,
+  legalMoves,
+  applyMove,
+  winner as getWinner,
+  drawReason as getDrawReason,
+  quietTurnDrawLimit,
+  validateBoardDimensions,
+  inBounds as engineInBounds,
+  isValidTile as engineIsValidTile
+} from './scripts/engine.js';
 
 // ==================== CONFIG VALIDATION & APPLICATION ====================
 function validateBoardConfig() {
-  const { SIZE, LAYERS } = CONFIG.BOARD;
-  if (!Number.isInteger(SIZE) || SIZE < 4 || SIZE % 2 !== 0) {
-    throw new Error(`CONFIG.BOARD.SIZE must be an even integer >= 4 (got ${SIZE}).`);
-  }
-  if (!Number.isInteger(LAYERS) || LAYERS < 1) {
-    throw new Error(`CONFIG.BOARD.LAYERS must be an integer >= 1 (got ${LAYERS}).`);
-  }
+  validateBoardDimensions(CONFIG.BOARD.SIZE, CONFIG.BOARD.LAYERS);
 }
 
 function applyConfig() {
@@ -597,11 +1071,45 @@ const state = {
   game: {
     board: [],
     currentPlayer: 'r',
+    turnsSinceProgress: 0,
+    positionCounts: {},
     selectedPiece: null,
     mustContinueJump: false,
     moveHistory: [],
     isMultiplayer: false,
-    myColor: 'r'
+    isVsComputer: false,
+    isAiVsAi: false,
+    computerColor: 'b',
+    computerDifficulty: CONFIG.AI?.DEFAULT_DIFFICULTY || 'medium',
+    aiRedDifficulty: CONFIG.AI?.DEFAULT_DIFFICULTY || 'medium',
+    aiBlackDifficulty: CONFIG.AI?.DEFAULT_DIFFICULTY || 'medium',
+    aiPaused: false,
+    aiSpeed: 1,
+    computerTurnInProgress: false,
+    computerMoveTimeout: null,
+    aiWorker: null,
+    aiWorkers: { r: null, b: null },
+    aiRequestId: 0,
+    hintInProgress: false,
+    hintRequestId: 0,
+    activeHint: null,
+    isAnimating: false,
+    gameSessionId: 0,
+    myColor: 'r',
+    currentReplay: null,
+    lastCompletedReplay: null
+  },
+  replay: {
+    active: false,
+    data: null,
+    moves: [],
+    states: [],
+    index: 0,
+    size: CONFIG.BOARD.SIZE,
+    layers: CONFIG.BOARD.LAYERS,
+    playing: false,
+    speed: 1,
+    timer: null
   },
   network: {
     ws: null,
@@ -627,8 +1135,11 @@ const state = {
     pieceMeshes: {},
     outlineMesh: null,
     virtualMoves: [],
+    hintMeshes: [],
+    rotation2D: 0,
     framePosts: [],
-    baseBoard: null
+    baseBoard: null,
+    snowDrifts: []
   },
   audio: {
     muted: Boolean(CONFIG.AUDIO?.MUTED_BY_DEFAULT)
@@ -642,21 +1153,38 @@ const dom = {
   blackName: document.getElementById('blackName'),
   redProfile: document.getElementById('playerRed'),
   blackProfile: document.getElementById('playerBlack'),
+  hintBtn: document.getElementById('hintBtn'),
   newGameBtn: document.getElementById('newGameBtn'),
   undoBtn: document.getElementById('undoBtn'),
+  mainMenuBtn: document.getElementById('mainMenuBtn'),
   waitingCode: document.getElementById('waitingCode'),
   
   modals: {
     startup: document.getElementById('startupModal'),
+    computer: document.getElementById('computerModal'),
+    aiVsAi: document.getElementById('aiVsAiModal'),
     webrtc: document.getElementById('webrtcModal'),
     private: document.getElementById('privateModal'),
     waiting: document.getElementById('waitingModal'),
     disconnected: document.getElementById('disconnectedModal'),
+    replays: document.getElementById('replaysModal'),
     win: document.getElementById('winModal')
   },
   
   buttons: {
     local: document.getElementById('localBtn'),
+    computer: document.getElementById('computerBtn'),
+    aiVsAi: document.getElementById('aiVsAiBtn'),
+    backFromComputer: document.getElementById('backFromComputerBtn'),
+    difficultyBtns: Array.from(document.querySelectorAll('#computerModal .difficulty-btn')),
+    aiRedDifficulty: document.getElementById('aiRedDifficulty'),
+    aiBlackDifficulty: document.getElementById('aiBlackDifficulty'),
+    startAiVsAi: document.getElementById('startAiVsAiBtn'),
+    backFromAiVsAi: document.getElementById('backFromAiVsAiBtn'),
+    aiControls: document.getElementById('aiControls'),
+    aiPause: document.getElementById('aiPauseBtn'),
+    aiStep: document.getElementById('aiStepBtn'),
+    aiSpeed: document.getElementById('aiSpeedSelect'),
     webrtc: document.getElementById('webrtcBtn'),
     displayName: document.getElementById('displayName'),
     public: document.getElementById('publicBtn'),
@@ -666,14 +1194,35 @@ const dom = {
     joinPrivate: document.getElementById('joinPrivateBtn'),
     privateInput: document.getElementById('privateGameId'),
     back: document.getElementById('backBtn'),
+    cancelWaiting: document.getElementById('cancelWaitingBtn'),
     winNewGame: document.getElementById('winNewGameBtn'),
-    winMainMenu: document.getElementById('winMainMenuBtn')
+    winWatchReplay: document.getElementById('winWatchReplayBtn'),
+    winMainMenu: document.getElementById('winMainMenuBtn'),
+    replays: document.getElementById('replaysBtn'),
+    backFromReplays: document.getElementById('backFromReplaysBtn'),
+    loadReplayLink: document.getElementById('loadReplayLinkBtn'),
+    importReplayFile: document.getElementById('importReplayFileBtn'),
+    replayControls: document.getElementById('replayControls'),
+    replayPrev: document.getElementById('replayPrevBtn'),
+    replayPlay: document.getElementById('replayPlayBtn'),
+    replayNext: document.getElementById('replayNextBtn'),
+    replaySpeed: document.getElementById('replaySpeedSelect'),
+    replayShare: document.getElementById('replayShareBtn'),
+    replayExport: document.getElementById('replayExportBtn')
   },
+  replayList: document.getElementById('replayList'),
+  replayError: document.getElementById('replayError'),
+  replayLinkInput: document.getElementById('replayLinkInput'),
+  replayFileInput: document.getElementById('replayFileInput'),
+  replayStepLabel: document.getElementById('replayStepLabel'),
+  replayDimsLabel: document.getElementById('replayDimsLabel'),
+  replayStatus: document.getElementById('replayStatus'),
   
   helpButton: document.getElementById('helpButton'),
   helpOverlay: document.getElementById('helpOverlay'),
   helpClose: document.getElementById('helpClose'),
   viewToggle: document.getElementById('viewToggle'),
+  rotate2dBtn: document.getElementById('rotate2dBtn'),
   muteButton: document.getElementById('muteButton'),
   unmutedIcon: document.getElementById('unmutedIcon'),
   mutedIcon: document.getElementById('mutedIcon'),
@@ -691,9 +1240,80 @@ const dom = {
   }
 };
 
+// ==================== SEASONAL HOLIDAY THEME ====================
+const holiday = (() => {
+  const cfg = CONFIG.HOLIDAY?.CHRISTMAS || {};
+  const urlTheme = new URLSearchParams(window.location.search).get('theme')?.toLowerCase();
+  let isChristmas = false;
+
+  if (urlTheme === 'christmas') {
+    isChristmas = true;
+  } else if (urlTheme === 'default') {
+    isChristmas = false;
+  } else if (cfg.ENABLED !== false) {
+    const now = new Date();
+    const month = now.getMonth() + 1; // 1-12
+    const day = now.getDate();        // 1-31
+    const startMonth = cfg.START_MONTH ?? 12;
+    const startDay = cfg.START_DAY ?? 1;
+    const endMonth = cfg.END_MONTH ?? 1;
+    const endDay = cfg.END_DAY ?? 7;
+    const curKey = month * 100 + day;
+    const startKey = startMonth * 100 + startDay;
+    const endKey = endMonth * 100 + endDay;
+    isChristmas = startKey <= endKey
+      ? (curKey >= startKey && curKey <= endKey)
+      : (curKey >= startKey || curKey <= endKey);
+  }
+
+  return {
+    isChristmas,
+    config: cfg
+  };
+})();
+
+if (holiday.isChristmas) {
+  document.body.classList.add('theme-christmas');
+  if (holiday.config.UI) {
+    const root = document.documentElement;
+    const holidayUiVars = {
+      '--sidebar-bg': holiday.config.UI.SIDEBAR_BG,
+      '--text-color': holiday.config.UI.TEXT_COLOR,
+      '--primary-btn': holiday.config.UI.PRIMARY_BUTTON,
+      '--primary-btn-hover': holiday.config.UI.PRIMARY_BUTTON_HOVER,
+      '--disabled-btn': holiday.config.UI.DISABLED_BUTTON,
+      '--modal-bg': holiday.config.UI.MODAL_BG,
+      '--help-bg': holiday.config.UI.HELP_BG,
+      '--help-heading': holiday.config.UI.HELP_HEADING,
+      '--help-subheading': holiday.config.UI.HELP_SUBHEADING
+    };
+    Object.entries(holidayUiVars).forEach(([key, value]) => {
+      if (value) root.style.setProperty(key, value);
+    });
+  }
+  if (holiday.config.AUDIO) {
+    const sfxMap = {
+      move: holiday.config.AUDIO.MOVE,
+      capture: holiday.config.AUDIO.CAPTURE,
+      king: holiday.config.AUDIO.KING,
+      win: holiday.config.AUDIO.WIN
+    };
+    Object.entries(sfxMap).forEach(([key, src]) => {
+      if (src && dom.sfx[key]) {
+        dom.sfx[key].src = src;
+        dom.sfx[key].load();
+      }
+    });
+  }
+}
+
 // ==================== THREE.JS SETUP ====================
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(CONFIG.COLORS.SCENE_BACKGROUND ?? 0x202020);
+scene.background = new THREE.Color(
+  holiday.isChristmas
+    ? (holiday.config.SCENE_BACKGROUND ?? 0x101b29)
+    : (CONFIG.COLORS.SCENE_BACKGROUND ?? 0x202020)
+);
 
 const camera = new THREE.PerspectiveCamera(
   60, 
@@ -723,6 +1343,9 @@ const geometries = {
   piece: new THREE.CylinderGeometry(0.4, 0.4, 0.2, 32),
   tile: new THREE.BoxGeometry(CONFIG.BOARD.TILE_SIZE, 0.1, CONFIG.BOARD.TILE_SIZE),
   kingBand: new THREE.TorusGeometry(0.25, 0.03, 16, 100),
+  santaHatBrim: new THREE.TorusGeometry(0.27, 0.055, 12, 28),
+  santaHatCone: new THREE.ConeGeometry(0.25, 0.44, 24),
+  santaHatPom: new THREE.SphereGeometry(0.08, 14, 14),
   validMove: new THREE.CylinderGeometry(0.35, 0.35, 0.15, 32)
 };
 
@@ -730,6 +1353,21 @@ const materials = {
   red: new THREE.MeshPhongMaterial({ color: CONFIG.COLORS.RED }),
   black: new THREE.MeshPhongMaterial({ color: CONFIG.COLORS.BLACK }),
   gold: new THREE.MeshPhongMaterial({ color: CONFIG.COLORS.GOLD }),
+  santaRed: new THREE.MeshPhongMaterial({
+    color: holiday.config.SANTA_HAT_RED ?? 0xd62828,
+    shininess: 20
+  }),
+  santaWhite: new THREE.MeshPhongMaterial({
+    color: holiday.config.SANTA_HAT_WHITE ?? 0xfafafa,
+    emissive: 0x111622,
+    shininess: 12
+  }),
+  snowDrift: new THREE.MeshPhongMaterial({
+    color: 0xf4f8ff,
+    emissive: 0x0b1522,
+    specular: 0x556677,
+    shininess: 14
+  }),
   validMove: new THREE.MeshPhongMaterial({ 
     color: CONFIG.COLORS.VALID_MOVE, 
     transparent: true, 
@@ -753,14 +1391,31 @@ const materials = {
 
 // ==================== UTILITY FUNCTIONS ====================
 const utils = {
+  getBoardSize() {
+    return state.replay.active ? state.replay.size : CONFIG.BOARD.SIZE;
+  },
+
+  getBoardLayers() {
+    return state.replay.active ? state.replay.layers : CONFIG.BOARD.LAYERS;
+  },
+
   inBounds(l, r, c) {
-    return l >= 0 && l < CONFIG.BOARD.LAYERS && 
-           r >= 0 && r < CONFIG.BOARD.SIZE && 
-           c >= 0 && c < CONFIG.BOARD.SIZE;
+    return engineInBounds(this.getBoardSize(), this.getBoardLayers(), l, r, c);
   },
   
   isValidTile(l, r, c) {
-    return (l + r + c) % 2 === 0;
+    return engineIsValidTile(l, r, c);
+  },
+
+  getEngineState(currentPlayer = state.game.currentPlayer) {
+    return {
+      size: this.getBoardSize(),
+      layers: this.getBoardLayers(),
+      board: state.game.board,
+      currentPlayer,
+      turnsSinceProgress: state.game.turnsSinceProgress,
+      positionCounts: state.game.positionCounts
+    };
   },
   
   getPieceMeshKey(l, r, c) {
@@ -874,11 +1529,13 @@ const board = {
     // Remove frame and base
     this.removeFrame();
     
-    for (let l = 0; l < CONFIG.BOARD.LAYERS; l++) {
+    const activeSize = utils.getBoardSize();
+    const activeLayers = utils.getBoardLayers();
+    for (let l = 0; l < activeLayers; l++) {
       const layer = [];
-      for (let r = 0; r < CONFIG.BOARD.SIZE; r++) {
+      for (let r = 0; r < activeSize; r++) {
         const row = [];
-        for (let c = 0; c < CONFIG.BOARD.SIZE; c++) {
+        for (let c = 0; c < activeSize; c++) {
           const isDark = (r + c + l) % 2 === 0;
           const material = isDark ? materials.darkTile : materials.lightTile;
           const tile = new THREE.Mesh(geometries.tile, material);
@@ -903,8 +1560,8 @@ const board = {
   },
   
   createFrame() {
-    const size = CONFIG.BOARD.SIZE;
-    const postHeight = (CONFIG.BOARD.LAYERS - 1) * CONFIG.BOARD.GAP + 0.31;
+    const size = utils.getBoardSize();
+    const postHeight = (utils.getBoardLayers() - 1) * CONFIG.BOARD.GAP + 0.31;
     const postRadius = 0.15;
     const baseThickness = 0.3;
     const baseExtend = 0.5;
@@ -938,8 +1595,138 @@ const board = {
       (size - 1) / 2
     );
     scene.add(state.scene.baseBoard);
+
+    if (holiday.isChristmas) {
+      this.createSnowDrifts(size, baseThickness, baseExtend);
+    }
   },
-  
+
+  createSnowDrifts(size, baseThickness, baseExtend) {
+    const baseTopY = -baseThickness / 2 - 0.1 + baseThickness / 2; // -0.10 (top of wood base)
+    const noopRaycast = () => {};
+
+    // Deterministic pseudo-random helper so drifts look organic and consistent
+    const makeRng = (seed) => {
+      let s = seed >>> 0;
+      return () => {
+        s = (s * 1664525 + 1013904223) >>> 0;
+        return s / 0xffffffff;
+      };
+    };
+
+    // Sculpt a single wind-swept snow drift mound with asymmetric slope & organic silhouette
+    const addDriftMound = (cx, cz, lenX, lenZ, height, yaw, seed) => {
+      const geo = new THREE.SphereGeometry(1, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2);
+      const pos = geo.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        const x = pos.getX(i);
+        const y = pos.getY(i);
+        const z = pos.getZ(i);
+        const angle = Math.atan2(z, x);
+        // Organic scalloped footprint + windblown crest skew along +x
+        const wobble = 1 + 0.16 * Math.sin(angle * 2 + seed) + 0.10 * Math.cos(angle * 3 - seed * 1.3);
+        const windSkew = x * 0.22 * y;
+        // Soft S-curve profile so edges feather gently into the wood
+        const softY = Math.pow(Math.max(0, y), 1.18) * (0.88 + 0.18 * Math.sin(x * 2.1 + seed));
+        pos.setXYZ(
+          i,
+          (x * wobble + windSkew) * (lenX / 2),
+          softY * height,
+          (z * wobble) * (lenZ / 2)
+        );
+      }
+      geo.computeVertexNormals();
+      const mesh = new THREE.Mesh(geo, materials.snowDrift);
+      mesh.position.set(cx, baseTopY - 0.008, cz);
+      mesh.rotation.y = yaw;
+      mesh.raycast = noopRaycast;
+      scene.add(mesh);
+      state.scene.snowDrifts.push(mesh);
+    };
+
+    const rng = makeRng(20261225);
+    const rimCenter = -0.5 - baseExtend * 0.52; // -0.76 (strictly on wood rim, outside tiles)
+    const rimFarCenter = (size - 0.5) + baseExtend * 0.52; // size - 0.5 + 0.26
+
+    // Scatter organic windblown snow drifts along each of the 4 exposed wood rim edges,
+    // leaving natural gaps of warm bare wood visible between drifts
+    const buildEdgeDrifts = (axis, fixedCoord, dirSign, sideSeed) => {
+      const numClusters = Math.max(3, Math.round(size * 0.55));
+      for (let i = 0; i < numClusters; i++) {
+        const t = (i + 0.25 + rng() * 0.55) / numClusters;
+        const along = -0.35 + t * (size - 0.3);
+        const len = 0.75 + rng() * 1.35;
+        const width = 0.26 + rng() * 0.18; // Stays cleanly within the 0.50 wood rim
+        const height = 0.08 + rng() * 0.13;
+        const lateralJitter = (rng() - 0.5) * 0.06;
+        const cx = axis === 'x' ? along : fixedCoord + lateralJitter;
+        const cz = axis === 'z' ? along : fixedCoord + lateralJitter;
+        const yaw = (axis === 'x' ? 0 : Math.PI / 2) + (rng() - 0.5) * 0.16;
+        addDriftMound(cx, cz, len, width, height, yaw, sideSeed + i * 2.1);
+
+        // Add a smaller secondary wind-tail lobe overlapping 60% of clusters
+        if (rng() > 0.35) {
+          const tailOffset = (rng() > 0.5 ? 1 : -1) * (len * 0.38);
+          const tailX = axis === 'x' ? cx + tailOffset : cx + dirSign * 0.03;
+          const tailZ = axis === 'z' ? cz + tailOffset : cz + dirSign * 0.03;
+          addDriftMound(
+            tailX,
+            tailZ,
+            len * (0.45 + rng() * 0.25),
+            width * (0.65 + rng() * 0.25),
+            height * (0.55 + rng() * 0.25),
+            yaw + (rng() - 0.5) * 0.2,
+            sideSeed + i * 3.7 + 1.1
+          );
+        }
+      }
+    };
+
+    buildEdgeDrifts('x', rimCenter, -1, 1.3);
+    buildEdgeDrifts('x', rimFarCenter, 1, 4.7);
+    buildEdgeDrifts('z', rimCenter, -1, 8.1);
+    buildEdgeDrifts('z', rimFarCenter, 1, 11.5);
+
+    // Taller, wind-banked snow piles nestled naturally against the 4 corner wood posts
+    const corners = [
+      [-baseExtend, -baseExtend, -1, -1, 0.5],
+      [size - 1 + baseExtend, -baseExtend, 1, -1, 2.2],
+      [-baseExtend, size - 1 + baseExtend, -1, 1, 3.9],
+      [size - 1 + baseExtend, size - 1 + baseExtend, 1, 1, 5.6]
+    ];
+    corners.forEach(([px, pz, sx, sz, seed]) => {
+      // Main bank hugging the outside of the corner post (shifted slightly outward from tiles)
+      addDriftMound(
+        px + sx * 0.14,
+        pz + sz * 0.14,
+        0.62 + rng() * 0.18,
+        0.58 + rng() * 0.18,
+        0.20 + rng() * 0.07,
+        rng() * Math.PI,
+        seed
+      );
+      // Tapered windward/leeward tails extending along both adjacent wood edges
+      addDriftMound(
+        px - sx * 0.45,
+        pz + sz * 0.22,
+        0.85 + rng() * 0.35,
+        0.34 + rng() * 0.10,
+        0.13 + rng() * 0.05,
+        0,
+        seed + 1.4
+      );
+      addDriftMound(
+        px + sx * 0.22,
+        pz - sz * 0.45,
+        0.85 + rng() * 0.35,
+        0.34 + rng() * 0.10,
+        0.13 + rng() * 0.05,
+        Math.PI / 2,
+        seed + 2.8
+      );
+    });
+  },
+
   removeFrame() {
     // Remove posts
     state.scene.framePosts.forEach(post => {
@@ -947,7 +1734,14 @@ const board = {
       post.geometry.dispose();
     });
     state.scene.framePosts = [];
-    
+
+    // Remove seasonal snow drifts
+    state.scene.snowDrifts.forEach(drift => {
+      scene.remove(drift);
+      drift.geometry.dispose();
+    });
+    state.scene.snowDrifts = [];
+
     // Remove base
     if (state.scene.baseBoard) {
       scene.remove(state.scene.baseBoard);
@@ -957,8 +1751,8 @@ const board = {
   },
   
   updateBoardLayout() {
-    const size = CONFIG.BOARD.SIZE;
-    const layers = CONFIG.BOARD.LAYERS;
+    const size = utils.getBoardSize();
+    const layers = utils.getBoardLayers();
     const halfBoard = (size - 1) / 2;
     const stackHeight = (layers - 1) * CONFIG.BOARD.GAP;
     const spacing = size + (CONFIG.BOARD.LAYER_SPACING_2D ?? 2);
@@ -983,18 +1777,28 @@ const board = {
         }
       }
       
-      // Update camera and controls
+      // Update camera and controls (respecting 2D top-down rotation: 0, 90, 180, 270 deg)
       const centerX = ((layers - 1) * spacing) / 2 + halfBoard;
       const centerZ = halfBoard;
       const totalWidth = (layers - 1) * spacing + size;
+      const rotDeg = ((state.scene.rotation2D || 0) % 360 + 360) % 360;
+      const isVertical = rotDeg === 90 || rotDeg === 270;
+      const layoutWidth = isVertical ? size : totalWidth;
+      const layoutHeight = isVertical ? totalWidth : size;
       const fovRad = THREE.MathUtils.degToRad(camera.fov);
       const tanHalfFov = Math.tan(fovRad / 2);
-      const fitHeight = (size / 2) / tanHalfFov;
-      const fitWidth = (totalWidth / 2) / (tanHalfFov * (camera.aspect || 1));
+      const fitHeight = (layoutHeight / 2) / tanHalfFov;
+      const fitWidth = (layoutWidth / 2) / (tanHalfFov * (camera.aspect || 1));
       const cameraY = Math.max(fitHeight, fitWidth) * 1.25;
+      const rad = THREE.MathUtils.degToRad(rotDeg);
+      const eps = 0.001;
 
       controls.target.set(centerX, 0, centerZ);
-      camera.position.set(centerX, cameraY, centerZ);
+      camera.position.set(
+        centerX + Math.sin(rad) * eps,
+        cameraY,
+        centerZ + Math.cos(rad) * eps
+      );
     } else {
       // 3D stacked layout
       for (let l = 0; l < layers; l++) {
@@ -1027,6 +1831,15 @@ const board = {
     }
     
     controls.update();
+    if (holiday.isChristmas) {
+      christmasSnow.recenter();
+    }
+    if (dom.rotate2dBtn) {
+      dom.rotate2dBtn.style.display = CONFIG.VIEW_MODE === '2D' ? 'flex' : 'none';
+    }
+    if (state.game.activeHint) {
+      visual.showHint(state.game.activeHint);
+    }
   }
 };
 
@@ -1035,33 +1848,27 @@ const pieces = {
   setup() {
     this.clearAll();
     
-    const size = CONFIG.BOARD.SIZE;
-    const pieceRows = Math.floor((size - 2) / 2);
-    const redLayer = CONFIG.BOARD.LAYERS - 1;
-    const blackLayer = 0;
+    const initialState = createState(utils.getBoardSize(), utils.getBoardLayers());
+    state.game.board = initialState.board;
+    state.game.currentPlayer = initialState.currentPlayer;
+    state.game.turnsSinceProgress = initialState.turnsSinceProgress;
+    state.game.positionCounts = initialState.positionCounts;
 
-    // Red pieces
-    for (let r = size - pieceRows; r < size; r++) {
-      for (let c = 0; c < size; c++) {
-        if (utils.isValidTile(redLayer, r, c)) {
-          this.create('r', redLayer, r, c);
-        }
-      }
-    }
-    
-    // Black pieces
-    for (let r = 0; r < pieceRows; r++) {
-      for (let c = 0; c < size; c++) {
-        if (utils.isValidTile(blackLayer, r, c)) {
-          this.create('b', blackLayer, r, c);
+    for (let l = 0; l < initialState.layers; l++) {
+      for (let r = 0; r < initialState.size; r++) {
+        for (let c = 0; c < initialState.size; c++) {
+          const piece = initialState.board[l][r][c];
+          if (piece) {
+            this.createMesh(piece.c, l, r, c, piece.king);
+          }
         }
       }
     }
     
     ui.updateSidebar();
   },
-  
-  create(color, l, r, c) {
+
+  createMesh(color, l, r, c, king = false) {
     const material = color === 'r' ? materials.red : materials.black;
     const mesh = new THREE.Mesh(geometries.piece, material);
     
@@ -1070,9 +1877,14 @@ const pieces = {
     
     mesh.userData.boardCoord = { l, r, c };
     scene.add(mesh);
-    
-    state.game.board[l][r][c] = { c: color, king: false };
+    if (king) this.addKingBand(mesh);
     state.scene.pieceMeshes[utils.getPieceMeshKey(l, r, c)] = mesh;
+    return mesh;
+  },
+  
+  create(color, l, r, c, king = false) {
+    state.game.board[l][r][c] = { c: color, king: Boolean(king) };
+    this.createMesh(color, l, r, c, Boolean(king));
   },
   
   clearAll() {
@@ -1083,13 +1895,38 @@ const pieces = {
     state.scene.pieceMeshes = {};
   },
   
-  addKingBand(mesh) {
-    if (mesh.userData.kingBand) return;
+  createKingCrown() {
+    if (holiday.isChristmas) {
+      const hat = new THREE.Group();
+
+      const brim = new THREE.Mesh(geometries.santaHatBrim, materials.santaWhite);
+      brim.rotation.x = Math.PI / 2;
+      brim.position.y = 0.04;
+      hat.add(brim);
+
+      const cone = new THREE.Mesh(geometries.santaHatCone, materials.santaRed);
+      cone.position.set(0.04, 0.24, 0);
+      cone.rotation.z = -0.22;
+      hat.add(cone);
+
+      const pom = new THREE.Mesh(geometries.santaHatPom, materials.santaWhite);
+      pom.position.set(0.10, 0.46, 0);
+      hat.add(pom);
+
+      return hat;
+    }
+
     const band = new THREE.Mesh(geometries.kingBand, materials.gold);
     band.rotation.x = Math.PI / 2;
-    band.position.y = 0.1;
-    mesh.add(band);
-    mesh.userData.kingBand = band;
+    return band;
+  },
+
+  addKingBand(mesh) {
+    if (mesh.userData.kingBand) return;
+    const crown = this.createKingCrown();
+    crown.position.y = 0.1;
+    mesh.add(crown);
+    mesh.userData.kingBand = crown;
   },
   
   removeKingBand(mesh) {
@@ -1105,78 +1942,29 @@ const pieces = {
 
 // ==================== MOVE LOGIC ====================
 const moves = {
-  getPieceMoves(l, r, c, onlyJumps = false) {
-    const piece = state.game.board[l][r][c];
-    if (!piece) return [];
-    
-    const validMoves = [];
-    const layerOffsets = [-1, 0, 1];
-    const rowOffsets = piece.king ? [-1, 0, 1] : [piece.c === 'r' ? -1 : 1, 0];
-    const colOffsets = [-1, 0, 1];
-    
-    for (let dl of layerOffsets) {
-      for (let dr of rowOffsets) {
-        for (let dc of colOffsets) {
-          if (dl === 0 && dr === 0 && dc === 0) continue;
-          
-          const nl = l + dl, nr = r + dr, nc = c + dc;
-          if (!utils.inBounds(nl, nr, nc) || !utils.isValidTile(nl, nr, nc)) continue;
-          
-          const target = state.game.board[nl][nr][nc];
-          
-          // Simple move
-          if (!target && !onlyJumps) {
-            validMoves.push({ 
-              from: { l, r, c }, 
-              to: { l: nl, r: nr, c: nc }, 
-              captures: [] 
-            });
-          }
-          // Jump move
-          else if (target && target.c !== piece.c) {
-            const jl = nl + dl, jr = nr + dr, jc = nc + dc;
-            if (utils.inBounds(jl, jr, jc) && !state.game.board[jl][jr][jc]) {
-              validMoves.push({ 
-                from: { l, r, c }, 
-                to: { l: jl, r: jr, c: jc }, 
-                captures: [{ l: nl, r: nr, c: nc }] 
-              });
-            }
-          }
-        }
-      }
-    }
-    
-    const jumpMoves = validMoves.filter(m => m.captures.length > 0);
-    return jumpMoves.length > 0 ? jumpMoves : (onlyJumps ? [] : validMoves);
-  },
+  getNextHops(l, r, c, onlyJumps = false) {
+    const allMoves = legalMoves(utils.getEngineState());
+    const matching = allMoves.filter(m =>
+      m.from.l === l &&
+      m.from.r === r &&
+      m.from.c === c &&
+      (!onlyJumps || m.captures.length > 0)
+    );
 
-  hasAnyJump(player = state.game.currentPlayer) {
-    for (let l = 0; l < CONFIG.BOARD.LAYERS; l++) {
-      for (let r = 0; r < CONFIG.BOARD.SIZE; r++) {
-        for (let c = 0; c < CONFIG.BOARD.SIZE; c++) {
-          const piece = state.game.board[l][r][c];
-          if (piece && piece.c === player && this.getPieceMoves(l, r, c, true).length > 0) {
-            return true;
-          }
-        }
-      }
+    const seen = new Set();
+    const hops = [];
+    for (const m of matching) {
+      const firstTo = m.path[0];
+      const key = `${firstTo.l}_${firstTo.r}_${firstTo.c}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      hops.push({
+        from: { l, r, c },
+        to: { ...firstTo },
+        captures: m.captures.length > 0 ? [{ ...m.captures[0] }] : []
+      });
     }
-    return false;
-  },
-
-  hasAnyLegalMove(player = state.game.currentPlayer) {
-    for (let l = 0; l < CONFIG.BOARD.LAYERS; l++) {
-      for (let r = 0; r < CONFIG.BOARD.SIZE; r++) {
-        for (let c = 0; c < CONFIG.BOARD.SIZE; c++) {
-          const piece = state.game.board[l][r][c];
-          if (piece && piece.c === player && this.getPieceMoves(l, r, c, false).length > 0) {
-            return true;
-          }
-        }
-      }
-    }
-    return false;
+    return hops;
   },
 
   getValidMoves(l, r, c, onlyJumps = false) {
@@ -1190,123 +1978,165 @@ const moves = {
       return [];
     }
 
-    const mustJump = onlyJumps || state.game.mustContinueJump || this.hasAnyJump(piece.c);
-    return this.getPieceMoves(l, r, c, mustJump);
+    return this.getNextHops(l, r, c, onlyJumps || state.game.mustContinueJump);
   },
   
-  async execute(move, sendToRemote = true, isRemote = false) {
-    // Only restrict moves in multiplayer mode
+  async execute(move, sendToRemote = true, isRemote = false, isComputer = false) {
+    if (state.replay.active) return;
+    if (state.game.isAnimating) return;
+
+    // Restrict moves in multiplayer, vs Computer, or AI vs AI mode
     if (state.game.isMultiplayer && !isRemote && 
         state.game.currentPlayer !== state.game.myColor) return;
+    if (state.game.isVsComputer && !isComputer &&
+        (state.game.currentPlayer === state.game.computerColor || state.game.computerTurnInProgress)) return;
+    if (state.game.isAiVsAi && !isComputer) return;
     
     const { from, to } = move;
     const piece = state.game.board[from.l][from.r][from.c];
     if (!piece) return;
-    
-    // Save for undo
-    const undoEntry = {
-      from: { ...from },
-      to: { ...to },
-      piece: { ...piece },
-      previousPlayer: state.game.currentPlayer,
-      previousMustContinueJump: state.game.mustContinueJump,
-      previousSelectedPiece: state.game.selectedPiece ? { ...state.game.selectedPiece } : null,
-      captured: move.captures.map(cap => {
-        const cp = state.game.board[cap.l][cap.r][cap.c];
-        return cp ? { color: cp.c, king: cp.king, l: cap.l, r: cap.r, c: cap.c } : null;
-      }).filter(Boolean)
-    };
-    state.game.moveHistory.push(undoEntry);
-    
-    // Check for king promotion
-    if (piece.c === 'r' && to.l === 0 && to.r === 0 && !piece.king) {
-      piece.king = true;
-    }
-    if (piece.c === 'b' && to.l === CONFIG.BOARD.LAYERS - 1 && to.r === CONFIG.BOARD.SIZE - 1 && !piece.king) {
-      piece.king = true;
-    }
-    
-    const mesh = pieces.getMesh(from.l, from.r, from.c);
-    
-    // Move piece
-    state.game.board[to.l][to.r][to.c] = piece;
-    state.game.board[from.l][from.r][from.c] = null;
 
-    // Play Capture sound effect
-    if (move.captures.length > 0) {
-      dom.sfx.capture.currentTime = 0;
-      dom.sfx.capture.play().catch(e => console.log('Audio play failed:', e));
+    const sessionId = state.game.gameSessionId;
+    const actingPlayer = state.game.currentPlayer;
+    const wasContinuation = state.game.mustContinueJump;
+    state.game.isAnimating = true;
+    visual.clearHint();
+    if (state.game.hintInProgress) {
+      state.game.hintRequestId++;
+      state.game.hintInProgress = false;
+      computer.terminateWorker();
     }
-    
-    // Remove captured pieces
-    move.captures.forEach(async cap => {
-      state.game.board[cap.l][cap.r][cap.c] = null;
-      const capMesh = pieces.getMesh(cap.l, cap.r, cap.c);
-      if (capMesh) {
-        await animations.capturePiece(capMesh);
-        pieces.removeKingBand(capMesh);
-        scene.remove(capMesh);
-        delete state.scene.pieceMeshes[utils.getPieceMeshKey(cap.l, cap.r, cap.c)];
+    ui.updateHintButton();
+
+    try {
+      // Save for undo
+      const undoEntry = {
+        from: { ...from },
+        to: { ...to },
+        piece: { ...piece },
+        previousPlayer: actingPlayer,
+        previousMustContinueJump: state.game.mustContinueJump,
+        previousSelectedPiece: state.game.selectedPiece ? { ...state.game.selectedPiece } : null,
+        previousTurnsSinceProgress: state.game.turnsSinceProgress,
+        previousPositionCounts: { ...state.game.positionCounts },
+        captured: move.captures.map(cap => {
+          const cp = state.game.board[cap.l][cap.r][cap.c];
+          return cp ? { color: cp.c, king: cp.king, l: cap.l, r: cap.r, c: cap.c } : null;
+        }).filter(Boolean)
+      };
+      state.game.moveHistory.push(undoEntry);
+
+      // Apply single hop via engine.js (handles piece movement, capture removal, and promotion)
+      const nextEngineState = applyMove(utils.getEngineState(actingPlayer), {
+        from,
+        to,
+        path: [to],
+        captures: move.captures
+      });
+      state.game.board = nextEngineState.board;
+      const movedPiece = state.game.board[to.l][to.r][to.c];
+      const mesh = pieces.getMesh(from.l, from.r, from.c);
+
+      // Play Capture sound effect
+      if (move.captures.length > 0) {
+        dom.sfx.capture.currentTime = 0;
+        dom.sfx.capture.play().catch(e => console.log('Audio play failed:', e));
       }
-    });
-    
-    // Update mesh position
-    if (mesh) {
-      const targetPos = visual.getPosition(to.l, to.r, to.c);
+      
+      // Remove captured piece meshes
+      move.captures.forEach(async cap => {
+        const capKey = utils.getPieceMeshKey(cap.l, cap.r, cap.c);
+        const capMesh = state.scene.pieceMeshes[capKey];
+        if (capMesh) {
+          await animations.capturePiece(capMesh);
+          pieces.removeKingBand(capMesh);
+          scene.remove(capMesh);
+          if (state.scene.pieceMeshes[capKey] === capMesh) {
+            delete state.scene.pieceMeshes[capKey];
+          }
+        }
+      });
+      
+      // Update mesh position
+      if (mesh) {
+        visual.clearHighlights();
+        
+        // Animate piece using live board coords so mid-move view toggles stay snapped
+        await animations.movePiece(mesh, from, to);
+        if (sessionId !== state.game.gameSessionId) return;
+
+        mesh.userData.boardCoord = { ...to };
+        const fromKey = utils.getPieceMeshKey(from.l, from.r, from.c);
+        if (state.scene.pieceMeshes[fromKey] === mesh) {
+          delete state.scene.pieceMeshes[fromKey];
+        }
+        state.scene.pieceMeshes[utils.getPieceMeshKey(to.l, to.r, to.c)] = mesh;
+      }
+      
+      // Play Move sound effect
+      dom.sfx.move.currentTime = 0;
+      dom.sfx.move.play().catch(e => console.log('Audio play failed:', e));
+
+      if (movedPiece && movedPiece.king && mesh && !mesh.userData.kingBand) {
+        dom.sfx.king.currentTime = 0;
+        dom.sfx.king.play().catch(e => console.log('Audio play failed:', e));
+        await animations.crownKing(mesh);
+        if (sessionId !== state.game.gameSessionId) return;
+      }
+      
       visual.clearHighlights();
+      replays.recordHop(from, to, wasContinuation);
       
-      // Animate pieces
-      await animations.movePiece(mesh, targetPos);
-      mesh.userData.boardCoord = { ...to };
-      delete state.scene.pieceMeshes[utils.getPieceMeshKey(from.l, from.r, from.c)];
-      state.scene.pieceMeshes[utils.getPieceMeshKey(to.l, to.r, to.c)] = mesh;
-    }
-    
-    // Play Move sound effect
-    dom.sfx.move.currentTime = 0;
-    dom.sfx.move.play().catch(e => console.log('Audio play failed:', e));
+      // Check for continued jumps using engine.js
+      const furtherJumps = move.captures.length > 0
+        ? this.getNextHops(to.l, to.r, to.c, true)
+        : [];
+      if (furtherJumps.length > 0) {
+        state.game.mustContinueJump = true;
+        state.game.selectedPiece = { ...to };
+        if (!isComputer) {
+          visual.highlightPiece(to.l, to.r, to.c);
+        }
+        
+        // Send to opponent during multi-jump (don't switch players yet)
+        if (state.game.isMultiplayer && sendToRemote && !isRemote) {
+          network.sendMove(move, state.game.currentPlayer);
+        }
+      } else {
+        state.game.mustContinueJump = false;
+        state.game.selectedPiece = null;
+        replays.persistCurrent();
+        
+        const nextPlayer = nextEngineState.currentPlayer;
+        state.game.currentPlayer = nextPlayer;
+        state.game.turnsSinceProgress = nextEngineState.turnsSinceProgress;
+        state.game.positionCounts = nextEngineState.positionCounts;
 
-    if (piece.king && mesh && !mesh.userData.kingBand) {
-      dom.sfx.king.currentTime = 0;
-      dom.sfx.king.play().catch(e => console.log('Audio play failed:', e));
-      await animations.crownKing(mesh);
-    }
-    
-    visual.clearHighlights();
-    
-    // Check for continued jumps
-    const furtherJumps = this.getPieceMoves(to.l, to.r, to.c, true);
-    if (furtherJumps.length > 0 && move.captures.length > 0) {
-      state.game.mustContinueJump = true;
-      state.game.selectedPiece = { ...to };
-      visual.highlightPiece(to.l, to.r, to.c);
-      
-      // Send to opponent during multi-jump (don't switch players yet)
-      if (state.game.isMultiplayer && sendToRemote && !isRemote) {
-        network.sendMove(move, state.game.currentPlayer);
+        // Send to opponent
+        if (state.game.isMultiplayer && sendToRemote && !isRemote) {
+          network.sendMove(move, nextPlayer);
+        }
+
+        if (game.checkWin(isRemote)) return;
+
+        if (state.game.isVsComputer && state.game.currentPlayer === state.game.computerColor) {
+          computer.scheduleTurn();
+        }
       }
-    } else {
-      state.game.mustContinueJump = false;
-      state.game.selectedPiece = null;
       
-      const nextPlayer = state.game.currentPlayer === 'r' ? 'b' : 'r';
-      state.game.currentPlayer = nextPlayer;
-
-      // Send to opponent
-      if (state.game.isMultiplayer && sendToRemote && !isRemote) {
-        network.sendMove(move, nextPlayer);
+      ui.updateSidebar();
+    } finally {
+      if (sessionId === state.game.gameSessionId) {
+        state.game.isAnimating = false;
       }
-
-      if (game.checkWin(isRemote)) return;
     }
-    
-    ui.updateSidebar();
   },
   
   undo() {
-    if (state.game.moveHistory.length === 0) return;
+    if (state.replay.active || state.game.isAnimating || state.game.moveHistory.length === 0) return;
     
     const last = state.game.moveHistory.pop();
+    replays.undoHop(Boolean(last.previousMustContinueJump));
     const mesh = pieces.getMesh(last.to.l, last.to.r, last.to.c);
     
     if (mesh) {
@@ -1341,6 +2171,8 @@ const moves = {
     
     visual.clearHighlights();
     state.game.currentPlayer = last.previousPlayer;
+    state.game.turnsSinceProgress = last.previousTurnsSinceProgress ?? 0;
+    state.game.positionCounts = last.previousPositionCounts ? { ...last.previousPositionCounts } : {};
     state.game.mustContinueJump = Boolean(last.previousMustContinueJump);
     state.game.selectedPiece = state.game.mustContinueJump && last.previousSelectedPiece
       ? { ...last.previousSelectedPiece }
@@ -1362,7 +2194,7 @@ const moves = {
 const visual = {
   getPosition(l, r, c) {
     if (CONFIG.VIEW_MODE === '2D') {
-      const spacing = CONFIG.BOARD.SIZE + (CONFIG.BOARD.LAYER_SPACING_2D ?? 2);
+      const spacing = utils.getBoardSize() + (CONFIG.BOARD.LAYER_SPACING_2D ?? 2);
       return { x: c + l * spacing, y: 0.15, z: r };
     }
     return { x: c, y: l * CONFIG.BOARD.GAP + 0.15, z: r };
@@ -1485,59 +2317,124 @@ const visual = {
       scene.add(vm);
       state.scene.virtualMoves.push(vm);
     });
+  },
+
+  clearHint(keepState = false) {
+    state.scene.hintMeshes.forEach(mesh => {
+      scene.remove(mesh);
+      mesh.geometry?.dispose();
+      mesh.material?.dispose();
+    });
+    state.scene.hintMeshes = [];
+    if (!keepState) {
+      state.game.activeHint = null;
+    }
+  },
+
+  showHint(move) {
+    this.clearHint(true);
+    if (!move || !move.from) return;
+    state.game.activeHint = move;
+
+    const path = Array.isArray(move.path) && move.path.length > 0 ? move.path : [move.to];
+    const captures = Array.isArray(move.captures) ? move.captures : [];
+    const hintColor = 0x00d4ff;
+    const captureColor = 0xff6b35;
+
+    const addRing = (coord, innerR, outerR, color, yOffset = 0.065) => {
+      const pos = this.getPosition(coord.l, coord.r, coord.c);
+      const mesh = new THREE.Mesh(
+        new THREE.RingGeometry(innerR, outerR, 32),
+        new THREE.MeshBasicMaterial({
+          color,
+          transparent: true,
+          opacity: 0.9,
+          side: THREE.DoubleSide
+        })
+      );
+      mesh.rotation.x = -Math.PI / 2;
+      mesh.position.set(pos.x, pos.y + yOffset, pos.z);
+      scene.add(mesh);
+      state.scene.hintMeshes.push(mesh);
+      return pos;
+    };
+
+    const startPos = addRing(move.from, 0.30, 0.44, hintColor, 0.065);
+    let prevPos = startPos;
+
+    path.forEach((step, idx) => {
+      const isFinal = idx === path.length - 1;
+      const stepPos = this.getPosition(step.l, step.r, step.c);
+
+      const marker = new THREE.Mesh(
+        isFinal ? new THREE.CircleGeometry(0.32, 32) : new THREE.RingGeometry(0.18, 0.30, 32),
+        new THREE.MeshBasicMaterial({
+          color: hintColor,
+          transparent: true,
+          opacity: isFinal ? 0.65 : 0.85,
+          side: THREE.DoubleSide
+        })
+      );
+      marker.rotation.x = -Math.PI / 2;
+      marker.position.set(stepPos.x, stepPos.y + 0.065, stepPos.z);
+      scene.add(marker);
+      state.scene.hintMeshes.push(marker);
+
+      const p1 = new THREE.Vector3(prevPos.x, prevPos.y + 0.22, prevPos.z);
+      const p2 = new THREE.Vector3(stepPos.x, stepPos.y + 0.22, stepPos.z);
+      const dir = new THREE.Vector3().subVectors(p2, p1);
+      const length = dir.length();
+      if (length > 0.001) {
+        const tube = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.045, 0.045, length, 8),
+          new THREE.MeshBasicMaterial({ color: hintColor, transparent: true, opacity: 0.85 })
+        );
+        tube.position.copy(p1).add(p2).multiplyScalar(0.5);
+        tube.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+        scene.add(tube);
+        state.scene.hintMeshes.push(tube);
+      }
+
+      prevPos = stepPos;
+    });
+
+    captures.forEach(cap => {
+      addRing(cap, 0.26, 0.38, captureColor, 0.07);
+    });
   }
 };
 
 const animations = {
-  movePiece(mesh, targetPos, duration = CONFIG.ANIMATION?.MOVE_DURATION_MS ?? 300) {
+  movePiece(mesh, fromCoord, toCoord, duration = CONFIG.ANIMATION?.MOVE_DURATION_MS ?? 300) {
+    if (state.game.isAiVsAi && state.game.aiSpeed > 0) {
+      duration = Math.max(40, Math.round(duration / state.game.aiSpeed));
+    }
     return new Promise(resolve => {
-      const start = { 
-        x: mesh.position.x, 
-        y: mesh.position.y, 
-        z: mesh.position.z 
-      };
-      
-      // Calculate horizontal distance (ignore y for arc calculation)
-      const distance = Math.sqrt(
-        Math.pow(targetPos.x - start.x, 2) + 
-        Math.pow(targetPos.z - start.z, 2)
-      );
-      
-      // Calculate how many layers we're moving
-      const layerChange = Math.abs(targetPos.y - start.y);
-      
-      // Arc height calculation:
-      // - Horizontal moves: small arc based on distance
-      // - Layer moves: bigger arc, but safe (GAP is 1.5, so max 0.7 keeps us clear)
-      let arcHeight;
-      if (layerChange > 0) {
-        arcHeight = 0.7; // Noticeable arc for layer changes, but won't hit board above
-      } else {
-        arcHeight = Math.min(distance * 0.2, 0.5); // Smaller arc for same-layer moves
-      }
-      
-      // Use a progress variable to control the arc
       const progress = { t: 0 };
-      
+
       new TWEEN.Tween(progress)
         .to({ t: 1 }, duration)
         .easing(TWEEN.Easing.Sinusoidal.InOut)
         .onUpdate(() => {
+          const start = visual.getPosition(fromCoord.l, fromCoord.r, fromCoord.c);
+          const targetPos = visual.getPosition(toCoord.l, toCoord.r, toCoord.c);
+          const distance = Math.sqrt(
+            Math.pow(targetPos.x - start.x, 2) +
+            Math.pow(targetPos.z - start.z, 2)
+          );
+          const layerChange = Math.abs(targetPos.y - start.y);
+          const arcHeight = layerChange > 0 ? 0.7 : Math.min(distance * 0.2, 0.5);
           const t = progress.t;
-          
-          // Linear interpolation for x and z
+
           mesh.position.x = start.x + (targetPos.x - start.x) * t;
           mesh.position.z = start.z + (targetPos.z - start.z) * t;
-          
-          // Parabolic arc for y (creates jump effect)
-          // Arc goes from start.y to target.y with a boost in the middle
-          const heightProgress = Math.sin(t * Math.PI); // 0 -> 1 -> 0
-          const baseY = start.y + (targetPos.y - start.y) * t; // Linear interpolation between layers
-          mesh.position.y = baseY + heightProgress * arcHeight; // Add arc on top
+          const heightProgress = Math.sin(t * Math.PI);
+          const baseY = start.y + (targetPos.y - start.y) * t;
+          mesh.position.y = baseY + heightProgress * arcHeight;
         })
         .onComplete(() => {
-          // Ensure final position is exact
-          mesh.position.set(targetPos.x, targetPos.y, targetPos.z);
+          const finalPos = visual.getPosition(toCoord.l, toCoord.r, toCoord.c);
+          mesh.position.set(finalPos.x, finalPos.y, finalPos.z);
           resolve();
         })
         .start();
@@ -1565,35 +2462,38 @@ const animations = {
   
   crownKing(mesh, duration = CONFIG.ANIMATION?.CROWN_DURATION_MS ?? 300) {
     return new Promise(resolve => {
-      // Create the crown band
-      const band = new THREE.Mesh(geometries.kingBand, materials.gold);
-      band.rotation.x = Math.PI / 2;
-      
+      // Create the king crown (Santa hat during Christmas theme, gold ring otherwise)
+      const band = pieces.createKingCrown();
+
       // Start above the piece, small scale
       band.position.y = 0.8;
       band.scale.set(0.1, 0.1, 0.1);
       mesh.add(band);
       mesh.userData.kingBand = band;
-      
-      const start = { 
-        y: 0.8, 
+
+      const start = {
+        y: 0.8,
         scale: 0.1,
         rotation: 0
       };
-      
-      const target = { 
-        y: 0.1, 
+
+      const target = {
+        y: 0.1,
         scale: 1,
         rotation: Math.PI * 2 // Full rotation as it descends
       };
-      
+
       new TWEEN.Tween(start)
         .to(target, duration)
         .easing(TWEEN.Easing.Circular.Out) // Adds a nice bounce effect
         .onUpdate(() => {
           band.position.y = start.y;
           band.scale.set(start.scale, start.scale, start.scale);
-          band.rotation.z = start.rotation; // Spin as it falls
+          if (holiday.isChristmas) {
+            band.rotation.y = start.rotation;
+          } else {
+            band.rotation.z = start.rotation;
+          }
         })
         .onComplete(() => resolve())
         .start();
@@ -1601,62 +2501,788 @@ const animations = {
   }
 };
 
+// ==================== COMPUTER OPPONENT ====================
+const computer = {
+  getDifficultyConfig(key = state.game.computerDifficulty) {
+    const levels = CONFIG.AI?.DIFFICULTIES || {};
+    const fallback = { label: 'Medium', maxDepth: 4, maxTimeMs: 3000, weakMoveChance: 0.2, scoreTolerance: 25 };
+    const cfg = levels[key] || levels[CONFIG.AI?.DEFAULT_DIFFICULTY] || fallback;
+    const globalCap = Math.min(CONFIG.AI?.MAX_TIME_MS ?? 3000, 3000);
+    return {
+      ...cfg,
+      maxTimeMs: Math.min(cfg.maxTimeMs ?? globalCap, globalCap)
+    };
+  },
+
+  ensureWorker(side = null) {
+    if (side === 'r' || side === 'b') {
+      if (!state.game.aiWorkers[side]) {
+        state.game.aiWorkers[side] = new Worker(
+          new URL('./scripts/ai-worker.js', import.meta.url),
+          { type: 'module' }
+        );
+      }
+      return state.game.aiWorkers[side];
+    }
+    if (!state.game.aiWorker) {
+      state.game.aiWorker = new Worker(
+        new URL('./scripts/ai-worker.js', import.meta.url),
+        { type: 'module' }
+      );
+    }
+    return state.game.aiWorker;
+  },
+
+  pendingResolvers: new Set(),
+
+  terminateWorker() {
+    if (state.game.aiWorker) {
+      state.game.aiWorker.terminate();
+      state.game.aiWorker = null;
+    }
+    for (const side of ['r', 'b']) {
+      if (state.game.aiWorkers[side]) {
+        state.game.aiWorkers[side].terminate();
+        state.game.aiWorkers[side] = null;
+      }
+    }
+    this.pendingResolvers.forEach(abort => abort());
+    this.pendingResolvers.clear();
+  },
+
+  cancel(terminateAll = false) {
+    state.game.gameSessionId++;
+    state.game.aiRequestId++;
+    state.game.hintRequestId++;
+    if (state.game.computerMoveTimeout !== null) {
+      clearTimeout(state.game.computerMoveTimeout);
+      state.game.computerMoveTimeout = null;
+    }
+    if (terminateAll || state.game.computerTurnInProgress || state.game.hintInProgress) {
+      this.terminateWorker();
+    }
+    state.game.computerTurnInProgress = false;
+    state.game.hintInProgress = false;
+    state.game.isAnimating = false;
+    visual.clearHint();
+    ui.updateHintButton();
+    ui.updateAiControls();
+  },
+
+  async requestHint() {
+    if (!state.game.isVsComputer) return;
+    if (state.game.currentPlayer === null || state.game.currentPlayer === state.game.computerColor) return;
+    if (state.game.computerTurnInProgress || state.game.mustContinueJump || state.game.isAnimating || state.game.hintInProgress) return;
+
+    const engineState = utils.getEngineState();
+    if (getWinner(engineState) !== null || getDrawReason(engineState) !== null) return;
+
+    const sessionId = state.game.gameSessionId;
+    const hintReqId = ++state.game.hintRequestId;
+    const workerReqId = ++state.game.aiRequestId;
+    const historyLen = state.game.moveHistory.length;
+
+    state.game.hintInProgress = true;
+    visual.clearHint();
+    ui.updateHintButton();
+
+    try {
+      const expertConfig = this.getDifficultyConfig('expert');
+      const result = await this.requestMove(engineState, expertConfig, workerReqId);
+
+      if (
+        sessionId !== state.game.gameSessionId ||
+        hintReqId !== state.game.hintRequestId ||
+        !state.game.isVsComputer ||
+        state.game.currentPlayer === state.game.computerColor ||
+        state.game.mustContinueJump ||
+        state.game.moveHistory.length !== historyLen
+      ) {
+        return;
+      }
+
+      if (result.move) {
+        visual.showHint(result.move);
+      }
+    } catch (err) {
+      if (sessionId === state.game.gameSessionId && hintReqId === state.game.hintRequestId) {
+        console.error('Hint worker error:', err);
+      }
+    } finally {
+      if (sessionId === state.game.gameSessionId && hintReqId === state.game.hintRequestId) {
+        state.game.hintInProgress = false;
+        ui.updateHintButton();
+      }
+    }
+  },
+
+  requestMove(engineState, difficultyConfig, requestId, side = null) {
+    return new Promise((resolve, reject) => {
+      const worker = this.ensureWorker(side);
+      const onMessage = event => {
+        const data = event.data;
+        if (!data || data.requestId !== requestId) return;
+        cleanup();
+        if (data.error) reject(new Error(data.error));
+        else resolve(data);
+      };
+      const onError = err => {
+        cleanup();
+        reject(err);
+      };
+      const cleanup = () => {
+        worker.removeEventListener('message', onMessage);
+        worker.removeEventListener('error', onError);
+        this.pendingResolvers.delete(onAbort);
+      };
+      const onAbort = () => {
+        cleanup();
+        resolve({ move: null, aborted: true });
+      };
+      this.pendingResolvers.add(onAbort);
+      worker.addEventListener('message', onMessage);
+      worker.addEventListener('error', onError);
+      worker.postMessage({ requestId, state: engineState, difficultyConfig });
+    });
+  },
+
+  pauseAiVsAi() {
+    if (!state.game.isAiVsAi) return;
+    state.game.aiPaused = true;
+    if (!state.game.mustContinueJump && !state.game.isAnimating) {
+      if (state.game.computerMoveTimeout !== null) {
+        clearTimeout(state.game.computerMoveTimeout);
+        state.game.computerMoveTimeout = null;
+      }
+      if (state.game.computerTurnInProgress) {
+        state.game.aiRequestId++;
+        this.terminateWorker();
+        state.game.computerTurnInProgress = false;
+      }
+    }
+    ui.updateAiControls();
+  },
+
+  resumeAiVsAi() {
+    if (!state.game.isAiVsAi) return;
+    state.game.aiPaused = false;
+    ui.updateAiControls();
+    if (!state.game.computerTurnInProgress && !state.game.isAnimating) {
+      this.scheduleTurn(false);
+    }
+  },
+
+  stepAiVsAi() {
+    if (!state.game.isAiVsAi) return;
+    state.game.aiPaused = true;
+    ui.updateAiControls();
+    if (!state.game.computerTurnInProgress && !state.game.isAnimating) {
+      this.scheduleTurn(true);
+    }
+  },
+
+  async scheduleTurn(isStep = false) {
+    const isAiTurn = state.game.isAiVsAi ||
+      (state.game.isVsComputer && state.game.currentPlayer === state.game.computerColor);
+    if (!isAiTurn || state.game.currentPlayer === null) return;
+    if (state.game.isAiVsAi && state.game.aiPaused && !isStep) return;
+
+    const engineState = utils.getEngineState();
+    if (getWinner(engineState) !== null || getDrawReason(engineState) !== null) return;
+
+    if (state.game.computerMoveTimeout !== null) {
+      clearTimeout(state.game.computerMoveTimeout);
+      state.game.computerMoveTimeout = null;
+    }
+
+    const sessionId = state.game.gameSessionId;
+    const requestId = ++state.game.aiRequestId;
+    const actingColor = state.game.currentPlayer;
+    state.game.computerTurnInProgress = true;
+    ui.updateAiControls();
+
+    const difficultyKey = state.game.isAiVsAi
+      ? (actingColor === 'r' ? state.game.aiRedDifficulty : state.game.aiBlackDifficulty)
+      : state.game.computerDifficulty;
+    const difficultyConfig = this.getDifficultyConfig(difficultyKey);
+    const speed = state.game.isAiVsAi ? (state.game.aiSpeed || 1) : 1;
+    const baseDelayMs = CONFIG.ANIMATION?.COMPUTER_DELAY_MS ?? 450;
+    const minDelayMs = isStep ? 0 : Math.round(baseDelayMs / speed);
+    const turnStartedAt = performance.now();
+
+    let result;
+    try {
+      result = await this.requestMove(
+        utils.getEngineState(),
+        difficultyConfig,
+        requestId,
+        state.game.isAiVsAi ? actingColor : null
+      );
+    } catch (err) {
+      if (sessionId === state.game.gameSessionId) {
+        console.error('AI worker error:', err);
+        state.game.computerTurnInProgress = false;
+        ui.updateAiControls();
+      }
+      return;
+    }
+
+    // Ignore stale results after New Game or leaving
+    if (sessionId !== state.game.gameSessionId || requestId !== state.game.aiRequestId) return;
+    if (state.game.isAiVsAi && state.game.aiPaused && !isStep) {
+      state.game.computerTurnInProgress = false;
+      ui.updateAiControls();
+      return;
+    }
+
+    const chosen = result.move;
+    if (!chosen) {
+      state.game.computerTurnInProgress = false;
+      ui.updateAiControls();
+      return;
+    }
+
+    const remainingDelay = minDelayMs - (performance.now() - turnStartedAt);
+    if (remainingDelay > 0) {
+      await new Promise(resolve => {
+        state.game.computerMoveTimeout = setTimeout(resolve, remainingDelay);
+      });
+      state.game.computerMoveTimeout = null;
+      if (sessionId !== state.game.gameSessionId || requestId !== state.game.aiRequestId) return;
+      if (state.game.isAiVsAi && state.game.aiPaused && !isStep) {
+        state.game.computerTurnInProgress = false;
+        ui.updateAiControls();
+        return;
+      }
+    }
+
+    const path = chosen.path;
+    for (let i = 0; i < path.length; i++) {
+      if (sessionId !== state.game.gameSessionId || requestId !== state.game.aiRequestId) return;
+      const hopFrom = i === 0 ? chosen.from : path[i - 1];
+      const hopTo = path[i];
+      const hopCaptures = chosen.captures.length > 0 ? [chosen.captures[i]] : [];
+
+      await moves.execute(
+        { from: hopFrom, to: hopTo, captures: hopCaptures },
+        false,
+        false,
+        true
+      );
+
+      if (sessionId !== state.game.gameSessionId || requestId !== state.game.aiRequestId) return;
+
+      if (i < path.length - 1) {
+        const hopDelay = Math.max(30, Math.round(150 / (state.game.isAiVsAi ? (state.game.aiSpeed || 1) : 1)));
+        await new Promise(resolve => {
+          state.game.computerMoveTimeout = setTimeout(resolve, hopDelay);
+        });
+        state.game.computerMoveTimeout = null;
+      }
+    }
+
+    if (sessionId === state.game.gameSessionId && requestId === state.game.aiRequestId) {
+      state.game.computerTurnInProgress = false;
+      ui.updateHintButton();
+      ui.updateAiControls();
+      if (state.game.isAiVsAi && !state.game.aiPaused && !isStep && state.game.currentPlayer !== null) {
+        this.scheduleTurn(false);
+      }
+    }
+  }
+};
+
+// ==================== REPLAYS ====================
+const replays = {
+  getLimits() {
+    return {
+      maxSize: CONFIG.BOARD.SIZE,
+      maxLayers: CONFIG.BOARD.LAYERS
+    };
+  },
+
+  getCurrentMode() {
+    if (state.game.isMultiplayer) return 'online';
+    if (state.game.isAiVsAi) return 'aivai';
+    if (state.game.isVsComputer) return 'computer';
+    return 'local';
+  },
+
+  startRecording() {
+    this.persistCurrent();
+    state.game.currentReplay = createReplayRecord({
+      size: CONFIG.BOARD.SIZE,
+      layers: CONFIG.BOARD.LAYERS,
+      mode: this.getCurrentMode()
+    });
+  },
+
+  recordHop(from, to, wasContinuation) {
+    if (state.replay.active) return;
+    if (!state.game.currentReplay) {
+      state.game.currentReplay = createReplayRecord({
+        size: CONFIG.BOARD.SIZE,
+        layers: CONFIG.BOARD.LAYERS,
+        mode: this.getCurrentMode()
+      });
+    }
+    const list = state.game.currentReplay.moves;
+    if (wasContinuation && list.length > 0) {
+      list[list.length - 1].path.push({ l: to.l, r: to.r, c: to.c });
+    } else {
+      list.push({
+        from: { l: from.l, r: from.r, c: from.c },
+        path: [{ l: to.l, r: to.r, c: to.c }]
+      });
+    }
+  },
+
+  undoHop(isMidChain = false) {
+    if (!state.game.currentReplay) return;
+    const list = state.game.currentReplay.moves;
+    if (list.length === 0) return;
+    const lastMove = list[list.length - 1];
+    lastMove.path.pop();
+    if (lastMove.path.length === 0) {
+      list.pop();
+    }
+    state.game.currentReplay.result = null;
+    const completedMoves = isMidChain ? list.slice(0, -1) : list;
+    if (completedMoves.length > 0) {
+      saveReplay({ ...state.game.currentReplay, moves: completedMoves });
+    } else {
+      deleteSavedReplay(state.game.currentReplay.id);
+    }
+  },
+
+  persistCurrent() {
+    if (state.replay.active || !state.game.currentReplay) return;
+    const list = state.game.currentReplay.moves;
+    const completedMoves = state.game.mustContinueJump ? list.slice(0, -1) : list;
+    if (completedMoves.length > 0) {
+      saveReplay({ ...state.game.currentReplay, moves: completedMoves });
+    }
+  },
+
+  finishRecording(result) {
+    if (state.replay.active || !state.game.currentReplay) return;
+    state.game.currentReplay.result = result;
+    if (state.game.currentReplay.moves.length > 0) {
+      saveReplay(state.game.currentReplay);
+      state.game.lastCompletedReplay = state.game.currentReplay;
+    }
+  },
+
+  formatResult(result) {
+    if (!result) return 'In Progress';
+    if (result.winner === 'r') return 'Red Wins';
+    if (result.winner === 'b') return 'Black Wins';
+    if (result.draw) return `Draw (${result.draw})`;
+    return 'Finished';
+  },
+
+  showError(msg) {
+    if (!dom.replayError) return;
+    if (msg) {
+      dom.replayError.textContent = msg;
+      dom.replayError.classList.add('active');
+    } else {
+      dom.replayError.textContent = '';
+      dom.replayError.classList.remove('active');
+    }
+  },
+
+  setStatus(msg) {
+    if (dom.replayStatus) {
+      dom.replayStatus.textContent = msg || '';
+    }
+  },
+
+  renderList() {
+    if (!dom.replayList) return;
+    const saved = loadSavedReplays();
+    dom.replayList.innerHTML = '';
+    if (saved.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'replay-item-sub';
+      empty.textContent = 'No saved games yet. Play any mode to record a replay.';
+      dom.replayList.appendChild(empty);
+      return;
+    }
+
+    saved.forEach(item => {
+      const row = document.createElement('div');
+      row.className = 'replay-item';
+
+      const header = document.createElement('div');
+      header.className = 'replay-item-header';
+      const title = document.createElement('span');
+      const modeLabel = (item.mode || 'local').toUpperCase();
+      title.textContent = `${modeLabel} · ${item.size}x${item.size}x${item.layers} · ${this.formatResult(item.result)}`;
+      const count = document.createElement('span');
+      count.textContent = `${(item.moves || []).length} moves`;
+      header.appendChild(title);
+      header.appendChild(count);
+
+      const sub = document.createElement('div');
+      sub.className = 'replay-item-sub';
+      sub.textContent = item.createdAt ? new Date(item.createdAt).toLocaleString() : '';
+
+      const actions = document.createElement('div');
+      actions.className = 'replay-item-actions';
+
+      const watchBtn = document.createElement('button');
+      watchBtn.textContent = 'Watch';
+      watchBtn.addEventListener('click', () => {
+        const res = validateReplay(item, this.getLimits());
+        if (!res.ok) {
+          this.showError(res.error);
+          return;
+        }
+        this.open(res);
+      });
+
+      const linkBtn = document.createElement('button');
+      linkBtn.textContent = 'Copy Link';
+      linkBtn.addEventListener('click', async () => {
+        await this.copyShareLink(item, msg => this.showError(msg));
+      });
+
+      const exportBtn = document.createElement('button');
+      exportBtn.textContent = 'Export';
+      exportBtn.addEventListener('click', () => {
+        this.downloadReplayFile(item);
+      });
+
+      actions.appendChild(watchBtn);
+      actions.appendChild(linkBtn);
+      actions.appendChild(exportBtn);
+
+      row.appendChild(header);
+      row.appendChild(sub);
+      row.appendChild(actions);
+      dom.replayList.appendChild(row);
+    });
+  },
+
+  openModal(errorMsg = '') {
+    this.showError(errorMsg);
+    this.renderList();
+    utils.showModal('replays');
+  },
+
+  open(validated) {
+    computer.cancel(true);
+    network.cleanup();
+    this.pause();
+
+    state.game.isMultiplayer = false;
+    state.game.isVsComputer = false;
+    state.game.isAiVsAi = false;
+
+    state.replay.active = true;
+    state.replay.data = validated.replay;
+    state.replay.moves = validated.moves;
+    state.replay.states = validated.states;
+    state.replay.size = validated.replay.size;
+    state.replay.layers = validated.replay.layers;
+    state.replay.index = 0;
+    state.replay.playing = false;
+
+    utils.hideAllModals();
+    this.showError('');
+    this.setStatus('');
+
+    pieces.clearAll();
+    visual.clearHighlights();
+    visual.clearHint();
+    board.create();
+
+    dom.undoBtn.style.display = 'none';
+    ui.updateHintButton();
+    ui.updateAiControls();
+    this.applySnapshot(0);
+    this.updateControls();
+  },
+
+  applySnapshot(idx) {
+    if (!state.replay.active) return;
+    const clamped = Math.max(0, Math.min(idx, state.replay.states.length - 1));
+    state.replay.index = clamped;
+    const snap = state.replay.states[clamped];
+
+    pieces.clearAll();
+    visual.clearHighlights();
+    visual.clearHint();
+
+    const size = state.replay.size;
+    const layers = state.replay.layers;
+    state.game.board = [];
+    for (let l = 0; l < layers; l++) {
+      const layer = [];
+      for (let r = 0; r < size; r++) {
+        const row = [];
+        for (let c = 0; c < size; c++) {
+          const cell = snap.board[l][r][c];
+          row.push(cell ? { c: cell.c, king: Boolean(cell.king) } : null);
+          if (cell) {
+            pieces.createMesh(cell.c, l, r, c, Boolean(cell.king));
+          }
+        }
+        layer.push(row);
+      }
+      state.game.board.push(layer);
+    }
+
+    state.game.currentPlayer = snap.currentPlayer;
+    state.game.turnsSinceProgress = snap.turnsSinceProgress;
+    state.game.positionCounts = snap.positionCounts;
+
+    if (clamped > 0 && state.replay.moves[clamped - 1]) {
+      visual.showHint(state.replay.moves[clamped - 1]);
+    }
+
+    ui.updateSidebar();
+    this.updateControls();
+  },
+
+  stepForward() {
+    if (!state.replay.active) return;
+    if (state.replay.index < state.replay.states.length - 1) {
+      this.applySnapshot(state.replay.index + 1);
+    }
+  },
+
+  stepBackward() {
+    if (!state.replay.active) return;
+    if (state.replay.index > 0) {
+      this.applySnapshot(state.replay.index - 1);
+    }
+  },
+
+  play() {
+    if (!state.replay.active) return;
+    if (state.replay.index >= state.replay.states.length - 1) {
+      this.applySnapshot(0);
+    }
+    state.replay.playing = true;
+    this.updateControls();
+    this.scheduleNextStep();
+  },
+
+  scheduleNextStep() {
+    if (state.replay.timer !== null) {
+      clearTimeout(state.replay.timer);
+      state.replay.timer = null;
+    }
+    if (!state.replay.active || !state.replay.playing) return;
+    const delay = Math.max(80, Math.round(800 / (state.replay.speed || 1)));
+    state.replay.timer = setTimeout(() => {
+      state.replay.timer = null;
+      if (!state.replay.active || !state.replay.playing) return;
+      if (state.replay.index < state.replay.states.length - 1) {
+        this.applySnapshot(state.replay.index + 1);
+        if (state.replay.index >= state.replay.states.length - 1) {
+          this.pause();
+        } else {
+          this.scheduleNextStep();
+        }
+      } else {
+        this.pause();
+      }
+    }, delay);
+  },
+
+  pause() {
+    state.replay.playing = false;
+    if (state.replay.timer !== null) {
+      clearTimeout(state.replay.timer);
+      state.replay.timer = null;
+    }
+    this.updateControls();
+  },
+
+  exit() {
+    this.pause();
+    if (state.replay.active) {
+      state.replay.active = false;
+      state.replay.data = null;
+      state.replay.moves = [];
+      state.replay.states = [];
+      state.replay.index = 0;
+      visual.clearHint();
+      if (window.location.hash.startsWith('#replay=')) {
+        try {
+          history.replaceState(null, '', window.location.pathname + window.location.search);
+        } catch {}
+      }
+    }
+    this.updateControls();
+  },
+
+  updateControls() {
+    if (!dom.buttons.replayControls) return;
+    const show = Boolean(state.replay.active);
+    dom.buttons.replayControls.classList.toggle('active', show);
+    if (!show) return;
+    const total = Math.max(0, state.replay.states.length - 1);
+    dom.replayStepLabel.textContent = `Move ${state.replay.index} / ${total}`;
+    dom.replayDimsLabel.textContent = `${state.replay.size}x${state.replay.size}x${state.replay.layers}`;
+    dom.buttons.replayPrev.disabled = state.replay.index <= 0;
+    dom.buttons.replayNext.disabled = state.replay.index >= total;
+    dom.buttons.replayPlay.textContent = state.replay.playing ? 'Pause' : 'Play';
+  },
+
+  async copyShareLink(replayObj, onMessage = msg => this.setStatus(msg)) {
+    const { hash, tooLong } = await encodeReplayHash(replayObj);
+    if (tooLong) {
+      onMessage('Replay is too long for a share link. Use Export File instead.');
+      return { ok: false, tooLong: true, hash };
+    }
+    const shareUrl = new URL(window.location.href);
+    shareUrl.searchParams.delete('room');
+    shareUrl.hash = '';
+    const url = `${shareUrl.toString()}${hash}`;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(url);
+        onMessage('Replay link copied!');
+      } else {
+        onMessage('Link ready in address bar.');
+      }
+    } catch {
+      onMessage('Link ready in address bar.');
+    }
+    return { ok: true, tooLong: false, url, hash };
+  },
+
+  downloadReplayFile(replayObj) {
+    const json = exportReplayJson(replayObj);
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `checkers-replay-${replayObj.size}x${replayObj.size}x${replayObj.layers}-${replayObj.id || Date.now()}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  },
+
+  async loadFromHash(hashStr) {
+    const res = await decodeReplayHash(hashStr, this.getLimits());
+    if (!res.ok) {
+      this.openModal(res.error);
+      return res;
+    }
+    this.open(res);
+    return res;
+  },
+
+  loadFromJsonText(text) {
+    const res = importReplayJson(text, this.getLimits());
+    if (!res.ok) {
+      this.openModal(res.error);
+      return res;
+    }
+    this.open(res);
+    return res;
+  }
+};
+
 // ==================== GAME LOGIC ====================
 const game = {
+  returnToMainMenu() {
+    replays.exit();
+    replays.persistCurrent();
+    computer.cancel(true);
+    network.cleanup();
+    ui.resetNewGameButtons();
+    state.game.isMultiplayer = false;
+    state.game.isVsComputer = false;
+    state.game.isAiVsAi = false;
+    state.game.aiPaused = false;
+    this.reset();
+    utils.showModal('startup');
+  },
+
   reset() {
+    if (state.replay.active) {
+      replays.pause();
+      replays.applySnapshot(0);
+      return;
+    }
+    computer.cancel();
     state.game.currentPlayer = 'r';
     state.game.mustContinueJump = false;
     state.game.selectedPiece = null;
     state.game.moveHistory = [];
+    state.game.aiPaused = false;
+    replays.startRecording();
     pieces.clearAll();
     visual.clearHighlights();
     board.create();
     pieces.setup();
+    dom.undoBtn.style.display = (!state.game.isMultiplayer && !state.game.isVsComputer && !state.game.isAiVsAi) ? 'block' : 'none';
+    ui.updateAiControls();
+    replays.updateControls();
+    if (state.game.isAiVsAi) {
+      computer.scheduleTurn(false);
+    }
   },
   
   checkWin(isRemote = false) {
-    let redCount = 0, blackCount = 0;
-    
-    for (let l = 0; l < CONFIG.BOARD.LAYERS; l++) {
-      for (let r = 0; r < CONFIG.BOARD.SIZE; r++) {
-        for (let c = 0; c < CONFIG.BOARD.SIZE; c++) {
-          const p = state.game.board[l][r][c];
-          if (p) {
-            if (p.c === 'r') redCount++;
-            else blackCount++;
-          }
-        }
-      }
-    }
-    
     ui.updateSidebar();
     
-    if (redCount === 0) {
-      this.showWinScreen('b', isRemote);
-      if (state.game.isMultiplayer && !isRemote) network.sendWin('b');
-      return true;
-    }
-    
-    if (blackCount === 0) {
-      this.showWinScreen('r', isRemote);
-      if (state.game.isMultiplayer && !isRemote) network.sendWin('r');
+    const engineState = utils.getEngineState();
+    const winningPlayer = getWinner(engineState);
+    if (winningPlayer) {
+      this.showWinScreen(winningPlayer, isRemote);
+      if (state.game.isMultiplayer && !isRemote) network.sendWin(winningPlayer);
       return true;
     }
 
-    if (state.game.currentPlayer && !moves.hasAnyLegalMove(state.game.currentPlayer)) {
-      const winner = state.game.currentPlayer === 'r' ? 'b' : 'r';
-      this.showWinScreen(winner, isRemote);
-      if (state.game.isMultiplayer && !isRemote) network.sendWin(winner);
+    const drawReason = getDrawReason(engineState);
+    if (drawReason) {
+      state.game.currentPlayer = null;
+      this.showDrawScreen(drawReason, isRemote);
+      if (state.game.isMultiplayer && !isRemote) network.sendDraw(drawReason);
       return true;
     }
     
     return false;
   },
+
+  showDrawScreen(reason, isRemote = false) {
+    computer.cancel();
+    replays.finishRecording({ draw: reason });
+    let text;
+    if (reason === 'repetition') {
+      text = 'Draw — Threefold Repetition';
+    } else if (reason === 'quiet-turns') {
+      const limit = quietTurnDrawLimit(utils.getBoardSize(), utils.getBoardLayers());
+      text = `Draw — ${limit} Turns Without Capture or Promotion`;
+    } else {
+      text = 'Draw!';
+    }
+
+    dom.winText.textContent = text;
+    utils.showModal('win');
+    dom.undoBtn.style.display = 'none';
+  },
   
   showWinScreen(winner, isRemote = false) {
+    computer.cancel();
+    replays.finishRecording({ winner });
     let text;
     if (state.game.isMultiplayer) {
       text = winner === state.game.myColor ? "You Won! 🎉" : `${state.player.opponentName} Wins! 🏆`;
+    } else if (state.game.isVsComputer) {
+      text = winner === state.game.computerColor ? "Computer Wins!" : "You Won! 🎉";
+    } else if (state.game.isAiVsAi) {
+      const redDiff = computer.getDifficultyConfig(state.game.aiRedDifficulty).label;
+      const blackDiff = computer.getDifficultyConfig(state.game.aiBlackDifficulty).label;
+      text = winner === 'r' ? `Red AI (${redDiff}) Wins!` : `Black AI (${blackDiff}) Wins!`;
     } else {
       const redName = CONFIG.GAME.PLAYERS?.RED_NAME || "Red";
       const blackName = CONFIG.GAME.PLAYERS?.BLACK_NAME || "Black";
@@ -1684,7 +3310,22 @@ const ui = {
   updateNames() {
     const redLabel = CONFIG.GAME.PLAYERS?.RED_NAME || "Red";
     const blackLabel = CONFIG.GAME.PLAYERS?.BLACK_NAME || "Black";
-    const getPlayerName = (isMyColor, defaultLabel) => {
+    const getPlayerName = (isMyColor, defaultLabel, color) => {
+      if (state.replay.active) {
+        return `${defaultLabel} (Replay)`;
+      }
+      if (state.game.isAiVsAi) {
+        const diffKey = color === 'r' ? state.game.aiRedDifficulty : state.game.aiBlackDifficulty;
+        const diffLabel = computer.getDifficultyConfig(diffKey).label;
+        return `${defaultLabel} AI (${diffLabel})`;
+      }
+      if (state.game.isVsComputer) {
+        if (color === state.game.computerColor) {
+          const diffLabel = computer.getDifficultyConfig().label;
+          return `Computer (${diffLabel})`;
+        }
+        return `${defaultLabel} (You)`;
+      }
       if (!state.game.isMultiplayer) {
         return defaultLabel;
       }
@@ -1694,8 +3335,8 @@ const ui = {
       return state.player.opponentName || defaultLabel;
     };
 
-    dom.redName.textContent = getPlayerName(state.game.myColor === 'r', redLabel);
-    dom.blackName.textContent = getPlayerName(state.game.myColor === 'b', blackLabel);
+    dom.redName.textContent = getPlayerName(state.game.myColor === 'r', redLabel, 'r');
+    dom.blackName.textContent = getPlayerName(state.game.myColor === 'b', blackLabel, 'b');
   },
 
   updateSidebar() {
@@ -1710,14 +3351,42 @@ const ui = {
     } else {
       utils.setFavicon('black');
     }
+    this.updateHintButton();
+  },
+
+  updateHintButton() {
+    if (!dom.hintBtn) return;
+    const show = Boolean(state.game.isVsComputer);
+    dom.hintBtn.style.display = show ? 'block' : 'none';
+    if (!show) return;
+
+    const disabled =
+      state.game.currentPlayer === null ||
+      state.game.currentPlayer === state.game.computerColor ||
+      state.game.computerTurnInProgress ||
+      state.game.mustContinueJump ||
+      state.game.isAnimating ||
+      state.game.hintInProgress;
+    dom.hintBtn.disabled = disabled;
+    dom.hintBtn.textContent = state.game.hintInProgress ? 'Thinking...' : 'Hint';
+  },
+
+  updateAiControls() {
+    if (!dom.buttons.aiControls) return;
+    const show = Boolean(state.game.isAiVsAi);
+    dom.buttons.aiControls.classList.toggle('active', show);
+    if (!show) return;
+    dom.buttons.aiPause.textContent = state.game.aiPaused ? 'Resume' : 'Pause';
+    dom.buttons.aiStep.disabled = state.game.computerTurnInProgress || state.game.isAnimating || state.game.currentPlayer === null;
   },
   
   resetNewGameButtons() {
     [dom.newGameBtn, dom.buttons.winNewGame].forEach(btn => {
       btn.disabled = false;
       btn.style.backgroundColor = '';
-      btn.textContent = 'New Game';
     });
+    dom.newGameBtn.textContent = 'New Game';
+    dom.buttons.winNewGame.textContent = 'Rematch (New Game)';
   },
   
   showNewGamePrompt() {
@@ -1740,13 +3409,16 @@ const ui = {
 // ==================== NETWORK ====================
 const network = {
   connectWebSocket() {
-    state.network.ws = new WebSocket(CONFIG.WS_URL);
+    const ws = new WebSocket(CONFIG.WS_URL);
+    state.network.ws = ws;
     
-    state.network.ws.addEventListener('open', () => {
+    ws.addEventListener('open', () => {
+      if (state.network.ws !== ws) return;
       console.log('WebSocket connected');
     });
     
-    state.network.ws.addEventListener('message', async msg => {
+    ws.addEventListener('message', async msg => {
+      if (state.network.ws !== ws) return;
       const data = JSON.parse(msg.data);
       await this.handleMessage(data);
     });
@@ -1777,10 +3449,7 @@ const network = {
       case 'opponentDisconnected':
         utils.showModal('disconnected');
         setTimeout(() => {
-          utils.showModal('startup');
-          dom.undoBtn.style.display = 'block';
-          state.game.isMultiplayer = false;
-          game.reset();
+          game.returnToMainMenu();
         }, 5000);
         break;
 
@@ -1997,7 +3666,9 @@ const network = {
       this.startKeepAlive();
     };
     
-    state.network.dataChannel.onmessage = async e => {
+    let remoteMessageQueue = Promise.resolve();
+
+    state.network.dataChannel.onmessage = e => {
       const payload = JSON.parse(e.data);
   
       if (payload.type === 'ping') {
@@ -2009,15 +3680,25 @@ const network = {
         return;
       }
       
-      if (payload.type === 'move') {
-        await moves.execute(payload.move, false, true);
-        if (payload.nextTurn && state.game.currentPlayer !== null) {
-          state.game.currentPlayer = payload.nextTurn;
-        }
-        ui.updateSidebar();
-      } else if (payload.type === 'win') {
-        game.showWinScreen(payload.winner, true);
-        state.game.currentPlayer = null;
+      if (payload.type === 'move' || payload.type === 'win' || payload.type === 'draw') {
+        const sessionId = state.game.gameSessionId;
+        remoteMessageQueue = remoteMessageQueue.then(async () => {
+          if (sessionId !== state.game.gameSessionId) return;
+          if (payload.type === 'move') {
+            await moves.execute(payload.move, false, true);
+            if (sessionId !== state.game.gameSessionId) return;
+            if (payload.nextTurn && state.game.currentPlayer !== null) {
+              state.game.currentPlayer = payload.nextTurn;
+            }
+            ui.updateSidebar();
+          } else if (payload.type === 'win') {
+            game.showWinScreen(payload.winner, true);
+            state.game.currentPlayer = null;
+          } else if (payload.type === 'draw') {
+            game.showDrawScreen(payload.reason, true);
+            state.game.currentPlayer = null;
+          }
+        }).catch(err => console.error('Error handling remote message:', err));
       }
     };
     
@@ -2062,14 +3743,21 @@ const network = {
       state.network.pc = null;
     }
     
-    if (state.network.ws && state.network.ws.readyState === WebSocket.OPEN) {
-      state.network.ws.close();
+    if (state.network.ws) {
+      const ws = state.network.ws;
       state.network.ws = null;
+      if (ws.readyState === WebSocket.CONNECTING || ws.readyState === WebSocket.OPEN) {
+        ws.close();
+      }
     }
     
     state.network.dataChannelReady = false;
     state.network.dataChannelQueue = [];
     state.network.pendingIceCandidates = [];
+    state.network.isRespondingToNewGame = false;
+    state.network.lastNewGameReqId = null;
+    state.network.isAutoResetting = false;
+    state.network.roomId = null;
     dom.signalIndicator.classList.remove('visible');
   },
 
@@ -2093,6 +3781,10 @@ const network = {
 
   sendWin(winner) {
     this.sendDataChannel({ type: 'win', winner });
+  },
+
+  sendDraw(reason) {
+    this.sendDataChannel({ type: 'draw', reason });
   },
   
   updateSignalIndicator() {
@@ -2121,7 +3813,7 @@ const network = {
   requestNewGame(button = dom.newGameBtn) {
     if (state.network.isAutoResetting) return;
     
-    if (state.network.isRespondingToNewGame) {
+    if (state.game.isMultiplayer && state.network.isRespondingToNewGame) {
       if (state.network.ws && state.network.ws.readyState === WebSocket.OPEN) {
         state.network.ws.send(JSON.stringify({ 
           type: 'readyForNewGame', 
@@ -2160,8 +3852,15 @@ const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
 
 function onClick(event) {
-  // Only restrict clicks in multiplayer mode
+  if (event.target !== renderer.domElement) return;
+  if (state.game.isAnimating) return;
+
+  // Block input during replay, opponent's turn in multiplayer, vs Computer, or AI vs AI mode
+  if (state.replay.active) return;
+  if (state.game.isAiVsAi) return;
   if (state.game.isMultiplayer && state.game.currentPlayer !== state.game.myColor) return;
+  if (state.game.isVsComputer &&
+      (state.game.currentPlayer === state.game.computerColor || state.game.computerTurnInProgress)) return;
   
   const rect = dom.viewport.getBoundingClientRect();
   pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
@@ -2181,9 +3880,13 @@ function onClick(event) {
       return;
     }
     
-    // Click on piece
-    if (obj.userData.boardCoord) {
-      const { l, r, c } = obj.userData.boardCoord;
+    // Click on piece (or its king crown / Santa hat child mesh)
+    let coordObj = obj;
+    while (coordObj && !coordObj.userData?.boardCoord && coordObj.parent) {
+      coordObj = coordObj.parent;
+    }
+    if (coordObj && coordObj.userData?.boardCoord) {
+      const { l, r, c } = coordObj.userData.boardCoord;
       
       if (state.game.mustContinueJump && 
           state.game.selectedPiece && 
@@ -2218,32 +3921,120 @@ function onClick(event) {
 // ==================== EVENT LISTENERS ====================
 dom.viewport.addEventListener('pointerdown', onClick);
 
-window.addEventListener('resize', () => {
-  camera.aspect = dom.viewport.clientWidth / dom.viewport.clientHeight;
+function syncViewportSize() {
+  const width = dom.viewport.clientWidth;
+  const height = dom.viewport.clientHeight;
+  if (width <= 0 || height <= 0) return;
+  camera.aspect = width / height;
   camera.updateProjectionMatrix();
-  renderer.setSize(dom.viewport.clientWidth, dom.viewport.clientHeight);
-});
+  renderer.setSize(width, height);
+}
+
+window.addEventListener('resize', syncViewportSize);
+if (window.visualViewport) {
+  window.visualViewport.addEventListener('resize', syncViewportSize);
+}
+if (typeof ResizeObserver !== 'undefined') {
+  new ResizeObserver(syncViewportSize).observe(dom.viewport);
+}
 
 window.addEventListener('load', () => {
   utils.setFavicon(state.game?.currentPlayer === 'b' ? 'black' : 'red');
 });
 
+// Play the move sound when clicking buttons on the main menu (not in-game buttons)
+dom.modals.startup.addEventListener('click', (event) => {
+  const btn = event.target.closest('button');
+  if (!btn || btn.disabled) return;
+  dom.sfx.move.currentTime = 0;
+  dom.sfx.move.play().catch(e => console.log('Audio play failed:', e));
+});
+
 // Menu buttons
 dom.buttons.local.addEventListener('click', () => {
   utils.hideAllModals();
-  dom.undoBtn.style.display = 'block';
   state.game.isMultiplayer = false;
-  state.game.currentPlayer = 'r';
+  state.game.isVsComputer = false;
+  state.game.isAiVsAi = false;
+  game.reset();
+});
+
+dom.buttons.computer.addEventListener('click', () => {
+  utils.showModal('computer');
+});
+
+dom.buttons.aiVsAi.addEventListener('click', () => {
+  dom.buttons.aiRedDifficulty.value = state.game.aiRedDifficulty;
+  dom.buttons.aiBlackDifficulty.value = state.game.aiBlackDifficulty;
+  utils.showModal('aiVsAi');
+});
+
+dom.buttons.backFromAiVsAi.addEventListener('click', () => {
+  utils.showModal('startup');
+});
+
+dom.buttons.startAiVsAi.addEventListener('click', () => {
+  utils.hideAllModals();
+  state.game.isMultiplayer = false;
+  state.game.isVsComputer = false;
+  state.game.isAiVsAi = true;
+  state.game.aiRedDifficulty = dom.buttons.aiRedDifficulty.value || CONFIG.AI?.DEFAULT_DIFFICULTY || 'medium';
+  state.game.aiBlackDifficulty = dom.buttons.aiBlackDifficulty.value || CONFIG.AI?.DEFAULT_DIFFICULTY || 'medium';
+  state.game.aiSpeed = parseFloat(dom.buttons.aiSpeed.value) || 1;
+  game.reset();
+});
+
+dom.buttons.aiPause.addEventListener('click', () => {
+  if (state.game.aiPaused) {
+    computer.resumeAiVsAi();
+  } else {
+    computer.pauseAiVsAi();
+  }
+});
+
+dom.buttons.aiStep.addEventListener('click', () => {
+  computer.stepAiVsAi();
+});
+
+dom.buttons.aiSpeed.addEventListener('change', () => {
+  state.game.aiSpeed = parseFloat(dom.buttons.aiSpeed.value) || 1;
+});
+
+dom.buttons.backFromComputer.addEventListener('click', () => {
+  utils.showModal('startup');
+});
+
+dom.buttons.difficultyBtns.forEach(btn => {
+  btn.addEventListener('click', () => {
+    utils.hideAllModals();
+    state.game.isMultiplayer = false;
+    state.game.isVsComputer = true;
+    state.game.isAiVsAi = false;
+    state.game.computerColor = 'b';
+    state.game.computerDifficulty = btn.dataset.difficulty || CONFIG.AI?.DEFAULT_DIFFICULTY || 'medium';
+    game.reset();
+  });
 });
 
 dom.buttons.webrtc.addEventListener('click', () => {
+  computer.cancel(true);
   utils.showModal('webrtc');
   dom.undoBtn.style.display = 'none';
   state.game.isMultiplayer = true;
+  state.game.isVsComputer = false;
+  state.game.isAiVsAi = false;
 });
 
 dom.buttons.back.addEventListener('click', () => {
+  network.cleanup();
+  state.game.isMultiplayer = false;
   utils.showModal('startup');
+});
+
+dom.buttons.cancelWaiting.addEventListener('click', () => {
+  network.cleanup();
+  dom.waitingCode.innerHTML = '';
+  utils.showModal('webrtc');
 });
 
 dom.buttons.public.addEventListener('click', () => {
@@ -2324,6 +4115,10 @@ dom.buttons.joinPrivate.addEventListener('click', () => {
   });
 });
 
+dom.hintBtn.addEventListener('click', () => {
+  computer.requestHint();
+});
+
 dom.newGameBtn.addEventListener('click', () => {
   network.requestNewGame(dom.newGameBtn);
 });
@@ -2332,19 +4127,106 @@ dom.undoBtn.addEventListener('click', () => {
   moves.undo();
 });
 
+dom.mainMenuBtn.addEventListener('click', () => {
+  game.returnToMainMenu();
+});
+
 dom.buttons.winNewGame.addEventListener('click', () => {
   utils.hideAllModals();
   network.requestNewGame(dom.buttons.winNewGame);
 });
 
 dom.buttons.winMainMenu.addEventListener('click', () => {
-  network.cleanup();
+  game.returnToMainMenu();
+});
+
+dom.buttons.winWatchReplay.addEventListener('click', () => {
+  const target = state.game.lastCompletedReplay || state.game.currentReplay;
+  if (!target || !target.moves || target.moves.length === 0) {
+    replays.openModal('No moves recorded for this game.');
+    return;
+  }
+  const res = validateReplay(target, replays.getLimits());
+  if (!res.ok) {
+    replays.openModal(res.error);
+    return;
+  }
+  replays.open(res);
+});
+
+dom.buttons.replays.addEventListener('click', () => {
+  replays.openModal();
+});
+
+dom.buttons.backFromReplays.addEventListener('click', () => {
+  replays.showError('');
   utils.showModal('startup');
-  dom.undoBtn.style.display = 'block';
-  ui.resetNewGameButtons();
-  state.game.isMultiplayer = false;
-  state.game.currentPlayer = 'r';
-  game.reset();
+});
+
+dom.buttons.loadReplayLink.addEventListener('click', async () => {
+  const val = dom.replayLinkInput.value.trim();
+  if (!val) {
+    replays.showError('Paste a #replay=... link first.');
+    return;
+  }
+  await replays.loadFromHash(val);
+});
+
+dom.buttons.importReplayFile.addEventListener('click', () => {
+  dom.replayFileInput.value = '';
+  dom.replayFileInput.click();
+});
+
+dom.replayFileInput.addEventListener('change', async () => {
+  const file = dom.replayFileInput.files && dom.replayFileInput.files[0];
+  if (!file) return;
+  try {
+    const text = await file.text();
+    replays.loadFromJsonText(text);
+  } catch (err) {
+    replays.showError(`Could not read file: ${err instanceof Error ? err.message : String(err)}`);
+  }
+});
+
+dom.buttons.replayPrev.addEventListener('click', () => {
+  replays.pause();
+  replays.stepBackward();
+});
+
+dom.buttons.replayNext.addEventListener('click', () => {
+  replays.pause();
+  replays.stepForward();
+});
+
+dom.buttons.replayPlay.addEventListener('click', () => {
+  if (state.replay.playing) replays.pause();
+  else replays.play();
+});
+
+dom.buttons.replaySpeed.addEventListener('change', () => {
+  state.replay.speed = parseFloat(dom.buttons.replaySpeed.value) || 1;
+  if (state.replay.playing) replays.scheduleNextStep();
+});
+
+dom.buttons.replayShare.addEventListener('click', async () => {
+  if (!state.replay.data) return;
+  await replays.copyShareLink(state.replay.data);
+});
+
+dom.buttons.replayExport.addEventListener('click', () => {
+  if (!state.replay.data) return;
+  replays.downloadReplayFile(state.replay.data);
+  replays.setStatus('Replay file exported.');
+});
+
+window.addEventListener('hashchange', () => {
+  if (window.location.hash.startsWith('#replay=')) {
+    replays.loadFromHash(window.location.hash);
+  }
+});
+
+window.addEventListener('beforeunload', () => {
+  computer.cancel();
 });
 
 // Private modal navigation
@@ -2371,15 +4253,53 @@ dom.helpOverlay.addEventListener('click', (e) => {
   }
 });
 
-// Detect mobile for help text
-function updateHelpControls() {
-  const isMobile = window.innerWidth <= 700 || 'ontouchstart' in window;
-  dom.desktopControls.style.display = isMobile ? 'none' : 'block';
-  dom.mobileControls.style.display = isMobile ? 'block' : 'none';
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && dom.helpOverlay.classList.contains('active')) {
+    dom.helpOverlay.classList.remove('active');
+  }
+});
+
+// Detect mobile/tablet vs desktop using the browser's reported device type
+function detectDeviceUI() {
+  const uaDataMobile = typeof navigator.userAgentData?.mobile === 'boolean'
+    ? navigator.userAgentData.mobile
+    : null;
+  const ua = navigator.userAgent || '';
+  const isMobileOrTabletUA = /Mobi|Android|iPhone|iPad|iPod|Tablet|PlayBook|Silk/i.test(ua) ||
+    (/Macintosh/i.test(ua) && (navigator.maxTouchPoints || 0) > 1);
+  const hasCoarsePointer = typeof window.matchMedia === 'function' &&
+    window.matchMedia('(pointer: coarse)').matches;
+  const hasNoHover = typeof window.matchMedia === 'function' &&
+    window.matchMedia('(hover: none)').matches;
+
+  let isMobileBrowser;
+  if (uaDataMobile === true || isMobileOrTabletUA) {
+    isMobileBrowser = true;
+  } else if (uaDataMobile === false) {
+    isMobileBrowser = false;
+  } else {
+    isMobileBrowser = hasCoarsePointer && hasNoHover;
+  }
+
+  const isPortrait = window.innerHeight > window.innerWidth;
+  const isNarrow = window.innerWidth <= 700;
+  const useBottomBar = isNarrow || (isMobileBrowser && isPortrait);
+
+  return { isMobileBrowser, useBottomBar };
 }
 
-window.addEventListener('resize', updateHelpControls);
-updateHelpControls();
+function applyDeviceUI() {
+  const { isMobileBrowser, useBottomBar } = detectDeviceUI();
+  document.body.classList.toggle('mobile-ui', isMobileBrowser);
+  document.body.classList.toggle('layout-bottom', useBottomBar);
+  dom.desktopControls.style.display = isMobileBrowser ? 'none' : 'block';
+  dom.mobileControls.style.display = isMobileBrowser ? 'block' : 'none';
+  syncViewportSize();
+}
+
+window.addEventListener('resize', applyDeviceUI);
+window.addEventListener('orientationchange', applyDeviceUI);
+applyDeviceUI();
 
 // View toggle
 dom.viewToggle.addEventListener('click', () => {
@@ -2406,6 +4326,13 @@ dom.viewToggle.addEventListener('click', () => {
   }
 });
 
+// 2D top-down rotation (90-degree increments)
+dom.rotate2dBtn.addEventListener('click', () => {
+  if (CONFIG.VIEW_MODE !== '2D') return;
+  state.scene.rotation2D = ((state.scene.rotation2D || 0) + 90) % 360;
+  board.updateBoardLayout();
+});
+
 // Mute toggle
 function applyMuteState() {
   dom.unmutedIcon.style.display = state.audio.muted ? 'none' : 'block';
@@ -2426,7 +4353,7 @@ dom.muteButton.addEventListener('click', () => {
 const params = new URLSearchParams(window.location.search);
 const autoRoom = params.get('room');
 
-if (autoRoom) {
+if (autoRoom && !window.location.hash.startsWith('#replay=')) {
   utils.showModal('webrtc');
   dom.undoBtn.style.display = 'none';
   state.game.isMultiplayer = true;
@@ -2451,11 +4378,145 @@ if (autoRoom) {
   }, 300);
 }
 
+// ==================== CHRISTMAS FALLING SNOW ====================
+const christmasSnow = {
+  points: null,
+  velocities: null,
+  phases: null,
+  bounds: { minX: -8, maxX: 16, minY: -4, maxY: 16, minZ: -8, maxZ: 16 },
+  clock: 0,
+
+  createTexture() {
+    const canvas = document.createElement('canvas');
+    canvas.width = 32;
+    canvas.height = 32;
+    const ctx = canvas.getContext('2d');
+    const grad = ctx.createRadialGradient(16, 16, 1, 16, 16, 15);
+    grad.addColorStop(0, 'rgba(255, 255, 255, 1)');
+    grad.addColorStop(0.45, 'rgba(240, 248, 255, 0.85)');
+    grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 32, 32);
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.needsUpdate = true;
+    return tex;
+  },
+
+  computeBounds() {
+    const size = utils.getBoardSize();
+    const layers = utils.getBoardLayers();
+    if (CONFIG.VIEW_MODE === '2D') {
+      const spacing = size + (CONFIG.BOARD.LAYER_SPACING_2D ?? 2);
+      const totalWidth = (layers - 1) * spacing + size;
+      return {
+        minX: -6,
+        maxX: totalWidth + 6,
+        minY: -2,
+        maxY: 14,
+        minZ: -6,
+        maxZ: size + 6
+      };
+    }
+    const topY = (layers - 1) * CONFIG.BOARD.GAP;
+    return {
+      minX: -6,
+      maxX: size + 6,
+      minY: -3,
+      maxY: topY + 11,
+      minZ: -6,
+      maxZ: size + 6
+    };
+  },
+
+  init() {
+    if (!holiday.isChristmas || this.points) return;
+    const count = Math.max(50, Math.min(2000, holiday.config.SNOW_COUNT ?? 420));
+    const baseSpeed = holiday.config.SNOW_SPEED ?? 0.035;
+    this.bounds = this.computeBounds();
+
+    const positions = new Float32Array(count * 3);
+    this.velocities = new Float32Array(count);
+    this.phases = new Float32Array(count);
+    const b = this.bounds;
+
+    for (let i = 0; i < count; i++) {
+      positions[i * 3] = b.minX + Math.random() * (b.maxX - b.minX);
+      positions[i * 3 + 1] = b.minY + Math.random() * (b.maxY - b.minY);
+      positions[i * 3 + 2] = b.minZ + Math.random() * (b.maxZ - b.minZ);
+      this.velocities[i] = baseSpeed * (0.65 + Math.random() * 0.85);
+      this.phases[i] = Math.random() * Math.PI * 2;
+    }
+
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+
+    const mat = new THREE.PointsMaterial({
+      map: this.createTexture(),
+      color: 0xffffff,
+      size: 0.24,
+      transparent: true,
+      opacity: 0.85,
+      depthWrite: false
+    });
+
+    this.points = new THREE.Points(geo, mat);
+    this.points.raycast = () => {};
+    this.points.frustumCulled = false;
+    scene.add(this.points);
+  },
+
+  recenter() {
+    if (!this.points) return;
+    const oldB = this.bounds;
+    const newB = this.computeBounds();
+    this.bounds = newB;
+    const pos = this.points.geometry.attributes.position;
+    const oldSpanX = Math.max(1, oldB.maxX - oldB.minX);
+    const oldSpanY = Math.max(1, oldB.maxY - oldB.minY);
+    const oldSpanZ = Math.max(1, oldB.maxZ - oldB.minZ);
+    for (let i = 0; i < pos.count; i++) {
+      const nx = (pos.getX(i) - oldB.minX) / oldSpanX;
+      const ny = (pos.getY(i) - oldB.minY) / oldSpanY;
+      const nz = (pos.getZ(i) - oldB.minZ) / oldSpanZ;
+      pos.setXYZ(
+        i,
+        newB.minX + nx * (newB.maxX - newB.minX),
+        newB.minY + ny * (newB.maxY - newB.minY),
+        newB.minZ + nz * (newB.maxZ - newB.minZ)
+      );
+    }
+    pos.needsUpdate = true;
+    this.points.geometry.computeBoundingSphere();
+  },
+
+  update() {
+    if (!this.points) return;
+    this.clock += 0.015;
+    const pos = this.points.geometry.attributes.position;
+    const b = this.bounds;
+    for (let i = 0; i < pos.count; i++) {
+      let x = pos.getX(i) + Math.sin(this.clock + this.phases[i]) * 0.004;
+      let y = pos.getY(i) - this.velocities[i];
+      let z = pos.getZ(i) + Math.cos(this.clock * 0.8 + this.phases[i]) * 0.003;
+      if (y < b.minY) {
+        y = b.maxY;
+        x = b.minX + Math.random() * (b.maxX - b.minX);
+        z = b.minZ + Math.random() * (b.maxZ - b.minZ);
+      }
+      pos.setXYZ(i, x, y, z);
+    }
+    pos.needsUpdate = true;
+  }
+};
+
 // ==================== ANIMATION LOOP ====================
 function animate() {
   requestAnimationFrame(animate);
   TWEEN.update();
   controls.update();
+  if (holiday.isChristmas) {
+    christmasSnow.update();
+  }
   if (state.scene.outlineMesh && state.scene.outlineMesh.userData.arrow) {
     const arrow = state.scene.outlineMesh.userData.arrow
     arrow.lookAt(camera.position);
@@ -2467,7 +4528,11 @@ function animate() {
 // ==================== INITIALIZATION ====================
 board.create();
 pieces.setup();
+christmasSnow.init();
 animate();
+if (window.location.hash.startsWith('#replay=')) {
+  replays.loadFromHash(window.location.hash);
+}
 </script>
 </body>
 </html>
