@@ -2079,9 +2079,11 @@ const moves = {
         state.scene.pieceMeshes[utils.getPieceMeshKey(to.l, to.r, to.c)] = mesh;
       }
       
-      // Play Move sound effect
-      dom.sfx.move.currentTime = 0;
-      dom.sfx.move.play().catch(e => console.log('Audio play failed:', e));
+      // Play Move sound effect (only on non-capture moves)
+      if (move.captures.length === 0) {
+        dom.sfx.move.currentTime = 0;
+        dom.sfx.move.play().catch(e => console.log('Audio play failed:', e));
+      }
 
       if (movedPiece && movedPiece.king && mesh && !mesh.userData.kingBand) {
         dom.sfx.king.currentTime = 0;
