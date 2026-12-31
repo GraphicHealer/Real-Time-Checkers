@@ -190,7 +190,7 @@ function collectJumpSequences(workingBoard, size, layers, start, current, path, 
   }
 }
 
-export function createState(size, layers) {
+export function createState(size, layers, options = {}) {
   validateBoardDimensions(size, layers);
 
   const board = Array.from({ length: layers }, () =>
@@ -223,7 +223,8 @@ export function createState(size, layers) {
     board,
     currentPlayer: 'r',
     turnsSinceProgress: 0,
-    positionCounts: {}
+    positionCounts: {},
+    forcedCaptures: Boolean(options.forcedCaptures)
   };
   state.positionCounts[positionKey(state)] = 1;
   return state;
@@ -250,7 +251,7 @@ export function legalMoves(state) {
     }
   }
 
-  if (jumpMoves.length > 0) {
+  if (state.forcedCaptures && jumpMoves.length > 0) {
     return jumpMoves;
   }
 
@@ -266,7 +267,7 @@ export function legalMoves(state) {
     }
   }
 
-  return simpleMoves;
+  return jumpMoves.length > 0 ? [...jumpMoves, ...simpleMoves] : simpleMoves;
 }
 
 export function applyMove(state, move) {
@@ -308,7 +309,8 @@ export function applyMove(state, move) {
     board,
     currentPlayer: currentPlayer === 'r' ? 'b' : 'r',
     turnsSinceProgress: madeProgress ? 0 : (state.turnsSinceProgress ?? 0) + 1,
-    positionCounts: {}
+    positionCounts: {},
+    forcedCaptures: Boolean(state.forcedCaptures)
   };
 
   const nextKey = positionKey(nextState);

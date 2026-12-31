@@ -17,6 +17,19 @@ export const MAX_REPLAY_BOARD_LAYERS = 12;
 export const MAX_REPLAY_MOVES = 5000;
 export const MAX_REPLAY_KEYFRAMES = 16;
 
+let activeReplayStorageKey = REPLAY_STORAGE_KEY;
+
+export function getReplayStorageKey(title) {
+  if (typeof title !== 'string' || !title.trim()) return REPLAY_STORAGE_KEY;
+  const slug = title.trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+  return slug ? `replays_v1_${slug}` : REPLAY_STORAGE_KEY;
+}
+
+export function setReplayStorageKey(title) {
+  activeReplayStorageKey = getReplayStorageKey(title);
+  return activeReplayStorageKey;
+}
+
 function isValidCoord(coord, size, layers) {
   if (!coord || typeof coord !== 'object') return false;
   const { l, r, c } = coord;
@@ -39,12 +52,13 @@ function samePath(pathA, pathB) {
   return true;
 }
 
-export function createReplayRecord({ size, layers, mode = 'local' }) {
+export function createReplayRecord({ size, layers, mode = 'local', forcedCaptures = false }) {
   return {
     id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
     rulesVersion: RULES_VERSION,
     size,
     layers,
+    forcedCaptures: Boolean(forcedCaptures),
     mode,
     createdAt: Date.now(),
     moves: [],
@@ -82,7 +96,8 @@ export function validateReplay(raw, limits = {}) {
     return { ok: false, error: `Replay exceeds maximum move limit (${MAX_REPLAY_MOVES}).` };
   }
 
-  let engineState = createState(size, layers);
+  const forcedCaptures = raw.forcedCaptures !== undefined ? Boolean(raw.forcedCaptures) : true;
+  let engineState = createState(size, layers, { forcedCaptures });
   const keyframeStep = Math.max(1, Math.ceil((moves.length + 1) / MAX_REPLAY_KEYFRAMES));
   const keyframes = new Map([[0, engineState]]);
   const validatedMoves = [];
@@ -134,6 +149,7 @@ export function validateReplay(raw, limits = {}) {
     rulesVersion,
     size,
     layers,
+    forcedCaptures,
     mode: typeof raw.mode === 'string' ? raw.mode : 'imported',
     createdAt: Number.isFinite(raw.createdAt) ? raw.createdAt : Date.now(),
     moves: validatedMoves.map(m => ({
@@ -271,7 +287,8 @@ export async function encodeReplayHash(replay) {
     return { hash: '', tooLong: true, error: `Replay exceeds maximum move limit (${MAX_REPLAY_MOVES}).` };
   }
 
-  let engineState = createState(size, layers);
+  const forcedCaptures = Boolean(replay?.forcedCaptures);
+  let engineState = createState(size, layers, { forcedCaptures });
   const pairs = [];
   for (let i = 0; i < moves.length; i++) {
     const entry = moves[i];
@@ -320,7 +337,7 @@ export async function encodeReplayHash(replay) {
   writeVarint(out, rulesVersion);
   writeVarint(out, (size - 4) / 2);
   writeVarint(out, layers - 1);
-  out.push((modeCode & 0x07) | ((resultCode & 0x07) << 3));
+  out.push((modeCode & 0x07) | ((resultCode & 0x07) << 3) | (forcedCaptures ? 0 : 0x40));
 
   const textEncoder = new TextEncoder();
   if (modeCode === CUSTOM_CODE) {
@@ -405,6 +422,7 @@ export async function decodeReplayHash(hashStr, limits = {}) {
     const flags = bytes[reader.offset++];
     const modeCode = flags & 0x07;
     const resultCode = (flags >> 3) & 0x07;
+    const forcedCaptures = (flags & 0x40) === 0;
 
     const textDecoder = new TextDecoder();
     let mode;
@@ -443,7 +461,7 @@ export async function decodeReplayHash(hashStr, limits = {}) {
     }
 
     let acc = bytesToBigInt(bytes, reader.offset);
-    let engineState = createState(size, layers);
+    let engineState = createState(size, layers, { forcedCaptures });
     const keyframeStep = Math.max(1, Math.ceil((moveCount + 1) / MAX_REPLAY_KEYFRAMES));
     const keyframes = new Map([[0, engineState]]);
     const validatedMoves = [];
@@ -483,6 +501,7 @@ export async function decodeReplayHash(hashStr, limits = {}) {
       rulesVersion,
       size,
       layers,
+      forcedCaptures,
       mode,
       createdAt: Date.now(),
       moves: validatedMoves.map(m => ({
@@ -509,6 +528,7 @@ export function exportReplayJson(replay) {
     rulesVersion: replay.rulesVersion,
     size: replay.size,
     layers: replay.layers,
+    forcedCaptures: Boolean(replay.forcedCaptures),
     mode: replay.mode || 'local',
     createdAt: replay.createdAt || Date.now(),
     moves: replay.moves,
@@ -537,7 +557,7 @@ export function loadSavedReplays(storage) {
   try {
     const target = storage === undefined ? getDefaultStorage() : storage;
     if (!target) return [];
-    const raw = target.getItem(REPLAY_STORAGE_KEY);
+    const raw = target.getItem(activeReplayStorageKey);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
@@ -555,7 +575,7 @@ export function saveReplay(replay, storage) {
     const existing = loadSavedReplays(target);
     const filtered = existing.filter(item => item && item.id !== replay.id);
     const updated = [replay, ...filtered].slice(0, MAX_SAVED_REPLAYS);
-    target.setItem(REPLAY_STORAGE_KEY, JSON.stringify(updated));
+    target.setItem(activeReplayStorageKey, JSON.stringify(updated));
     return true;
   } catch {
     return false;
@@ -568,7 +588,7 @@ export function deleteSavedReplay(id, storage) {
     if (!target) return false;
     const existing = loadSavedReplays(target);
     const updated = existing.filter(item => item && item.id !== id);
-    target.setItem(REPLAY_STORAGE_KEY, JSON.stringify(updated));
+    target.setItem(activeReplayStorageKey, JSON.stringify(updated));
     return true;
   } catch {
     return false;
