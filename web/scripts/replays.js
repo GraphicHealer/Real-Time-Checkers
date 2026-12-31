@@ -96,7 +96,7 @@ export function validateReplay(raw, limits = {}) {
     return { ok: false, error: `Replay exceeds maximum move limit (${MAX_REPLAY_MOVES}).` };
   }
 
-  const forcedCaptures = Boolean(raw.forcedCaptures);
+  const forcedCaptures = raw.forcedCaptures !== undefined ? Boolean(raw.forcedCaptures) : true;
   let engineState = createState(size, layers, { forcedCaptures });
   const keyframeStep = Math.max(1, Math.ceil((moves.length + 1) / MAX_REPLAY_KEYFRAMES));
   const keyframes = new Map([[0, engineState]]);
@@ -337,7 +337,7 @@ export async function encodeReplayHash(replay) {
   writeVarint(out, rulesVersion);
   writeVarint(out, (size - 4) / 2);
   writeVarint(out, layers - 1);
-  out.push((modeCode & 0x07) | ((resultCode & 0x07) << 3) | (forcedCaptures ? 0x40 : 0));
+  out.push((modeCode & 0x07) | ((resultCode & 0x07) << 3) | (forcedCaptures ? 0 : 0x40));
 
   const textEncoder = new TextEncoder();
   if (modeCode === CUSTOM_CODE) {
@@ -422,7 +422,7 @@ export async function decodeReplayHash(hashStr, limits = {}) {
     const flags = bytes[reader.offset++];
     const modeCode = flags & 0x07;
     const resultCode = (flags >> 3) & 0x07;
-    const forcedCaptures = Boolean(flags & 0x40);
+    const forcedCaptures = (flags & 0x40) === 0;
 
     const textDecoder = new TextDecoder();
     let mode;
