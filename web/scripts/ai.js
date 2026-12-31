@@ -578,6 +578,29 @@ function hasAnyJumpFlat(pos) {
   return false;
 }
 
+function hasAnySimpleMoveFlat(pos) {
+  const { geo, board, side } = pos;
+  const playable = geo.playableSquares;
+  const pLen = playable.length;
+  const stepOffset = geo.stepOffset;
+  const stepTo = geo.stepTo;
+
+  for (let i = 0; i < pLen; i++) {
+    const sq = playable[i];
+    const pt = board[sq];
+    if (pt === EMPTY) continue;
+    if (side === SIDE_RED ? pt >= BLACK_MAN : pt <= RED_KING) continue;
+
+    const sOff = stepOffset[pt];
+    const sTo = stepTo[pt];
+    const end = sOff[sq + 1];
+    for (let k = sOff[sq]; k < end; k++) {
+      if (board[sTo[k]] === EMPTY) return true;
+    }
+  }
+  return false;
+}
+
 function generateMovesFlat(pos, capturesOnly = false) {
   const { geo, board, side } = pos;
   const playable = geo.playableSquares;
@@ -1155,8 +1178,9 @@ function negamax(pos, depth, alpha, beta, ply, hasTwofold, ctx) {
   let best = -Infinity;
   const origAlpha = alpha;
 
-  if (inOptionalQuiescence) {
-    // Captures are optional: player may stand pat with static evaluation
+  const canStandPat = inOptionalQuiescence && hasAnySimpleMoveFlat(pos);
+  if (canStandPat) {
+    // Captures are optional and a quiet move exists: player may stand pat with static evaluation
     const standPat = evaluateFlat(pos, ply, true, ctx.evalW);
     if (standPat <= -FORCED_WIN_THRESHOLD) {
       return standPat;
