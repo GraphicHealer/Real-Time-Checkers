@@ -16,6 +16,7 @@ export const MAX_ENCODED_PAYLOAD_LENGTH = 64 * 1024;
 export const MAX_REPLAY_BOARD_SIZE = 20;
 export const MAX_REPLAY_BOARD_LAYERS = 12;
 export const MAX_REPLAY_MOVES = 5000;
+export const MAX_REPLAY_TOTAL_CELLS = 500000;
 
 function isValidCoord(coord, size, layers) {
   if (!coord || typeof coord !== 'object') return false;
@@ -80,6 +81,9 @@ export function validateReplay(raw, limits = {}) {
   }
   if (moves.length > MAX_REPLAY_MOVES) {
     return { ok: false, error: `Replay exceeds maximum move limit (${MAX_REPLAY_MOVES}).` };
+  }
+  if (size * size * layers * (moves.length + 1) > MAX_REPLAY_TOTAL_CELLS) {
+    return { ok: false, error: 'Replay exceeds maximum board-history size limit.' };
   }
 
   let engineState = createState(size, layers);
