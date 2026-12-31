@@ -2658,6 +2658,7 @@ const moves = {
       state.game.mustContinueJump = true;
       state.game.selectedPiece = last.previousSelectedPiece ? { ...last.previousSelectedPiece } : null;
       state.game.pendingEndTurnState = last.previousPendingEndTurnState || null;
+      replays.persistCurrent(true);
       if (state.game.selectedPiece) {
         visual.highlightPiece(
           state.game.selectedPiece.l,
@@ -3395,12 +3396,14 @@ const replays = {
     }
   },
 
-  persistCurrent() {
+  persistCurrent(deleteIfEmpty = false) {
     if (state.replay.active || !state.game.currentReplay) return;
     const list = state.game.currentReplay.moves;
     const completedMoves = state.game.mustContinueJump ? list.slice(0, -1) : list;
     if (completedMoves.length > 0) {
       saveReplay({ ...state.game.currentReplay, moves: completedMoves });
+    } else if (deleteIfEmpty) {
+      deleteSavedReplay(state.game.currentReplay.id);
     }
   },
 
