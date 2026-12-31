@@ -3213,6 +3213,8 @@ const game = {
       return;
     }
     computer.cancel();
+    replays.persistCurrent();
+    state.game.currentReplay = null;
     state.game.currentPlayer = 'r';
     state.game.mustContinueJump = false;
     state.game.selectedPiece = null;
