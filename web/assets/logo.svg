@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 140" width="140" height="140" role="img" aria-label="Real-Time-Checkers Logo">
+  <defs>
+    <radialGradient id="checkerTop" cx="38%" cy="32%" r="65%">
+      <stop offset="0%" stop-color="#ff6b6b"/>
+      <stop offset="55%" stop-color="#cc1d1d"/>
+      <stop offset="100%" stop-color="#8b0000"/>
+    </radialGradient>
+    <linearGradient id="checkerSide" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#7a0909"/>
+      <stop offset="45%" stop-color="#c41919"/>
+      <stop offset="100%" stop-color="#5e0505"/>
+    </linearGradient>
+    <linearGradient id="goldCrown" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fff099"/>
+      <stop offset="50%" stop-color="#ffd700"/>
+      <stop offset="100%" stop-color="#b8860b"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Kinged 3D Checker Piece -->
+  <g transform="translate(70, 72) scale(2.45) translate(-67, -75)">
+    <ellipse cx="67" cy="88" rx="19" ry="7.4" fill="rgba(0,0,0,0.4)"/>
+    <path d="M49 73 L49 82.5 A18 7.2 0 0 0 85 82.5 L85 73 Z" fill="url(#checkerSide)" stroke="#4a0404" stroke-width="1"/>
+    <ellipse cx="67" cy="73" rx="18" ry="7.2" fill="url(#checkerTop)" stroke="#ff8a8a" stroke-width="0.9"/>
+    <ellipse cx="67" cy="73" rx="13.5" ry="5.1" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="1.1"/>
+    <!-- Gold King Crown Ring -->
+    <ellipse cx="67" cy="70.5" rx="11" ry="4.2" fill="none" stroke="#7a5800" stroke-width="3.6"/>
+    <ellipse cx="67" cy="69.9" rx="11" ry="4.2" fill="none" stroke="url(#goldCrown)" stroke-width="2.7"/>
+    <path d="M58 68.6 Q67 66 76 68.6" fill="none" stroke="#fff9c4" stroke-width="1.1" opacity="0.9"/>
+  </g>
+</svg>
