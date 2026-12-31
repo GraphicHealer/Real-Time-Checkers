@@ -3147,7 +3147,11 @@ const replays = {
   },
 
   async copyShareLink(replayObj, onMessage = msg => this.setStatus(msg)) {
-    const { hash, tooLong } = await encodeReplayHash(replayObj);
+    const { hash, tooLong, error } = await encodeReplayHash(replayObj);
+    if (error && !tooLong) {
+      onMessage(error);
+      return { ok: false, tooLong: false, hash };
+    }
     if (tooLong) {
       onMessage('Replay is too long for a share link. Use Export File instead.');
       return { ok: false, tooLong: true, hash };
