@@ -3148,9 +3148,11 @@ const replays = {
         await navigator.clipboard.writeText(url);
         onMessage('Replay link copied!');
       } else {
+        window.history.replaceState(null, '', url);
         onMessage('Link ready in address bar.');
       }
     } catch {
+      window.history.replaceState(null, '', url);
       onMessage('Link ready in address bar.');
     }
     return { ok: true, tooLong: false, url, hash };
