@@ -13,6 +13,10 @@ const CONFIG = {
 
   VIEW_MODE: '3D', // '3D' or '2D'
 
+  RULES: {
+    FORCED_CAPTURES: false // When true, players must take available captures (official checkers rules)
+  },
+
   BOARD: {
     LAYERS: 1,         // Number of stacked boards (z); odd or even, >= 1
     SIZE: 8,           // Board width & height (x and y); must be an even integer >= 4

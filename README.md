@@ -8,7 +8,7 @@
 
 ## Features
 
-- **Configurable Checkers Engine**: Classic `8x8` single-layer board by default (`SIZE x SIZE x LAYERS` configurable in `web/config.js`, even `SIZE >= 4`, `LAYERS >= 1`) powered by a single pure rules engine (`web/scripts/engine.js`) with board-wide forced captures, locked multi-jumps, blocked-player loss detection, threefold repetition draws, and quiet-turn draw limits.
+- **Configurable Checkers Engine**: Classic `8x8` single-layer board by default (`SIZE x SIZE x LAYERS` configurable in `web/config.js`, even `SIZE >= 4`, `LAYERS >= 1`) powered by a single pure rules engine (`web/scripts/engine.js`) with configurable optional or forced captures, locked multi-jumps, blocked-player loss detection, threefold repetition draws, and quiet-turn draw limits.
 - **Game Modes**:
   - **Local Multiplayer** with undo support
   - **vs Computer** (Easy, Medium, Hard, Expert) running a negamax + alpha-beta + Zobrist transposition-table AI in a module Web Worker (`web/scripts/ai.js`, `web/scripts/ai-worker.js`) plus an Expert **Hint** button
@@ -34,6 +34,7 @@ All game settings live in `web/config.js` so you can customize the game without 
 | --- | --- |
 | `GAME` | Page/modal/sidebar titles, how-to-play text, and player names |
 | `VIEW_MODE` | Default view (`'3D'` or `'2D'`) |
+| `RULES` | Game rules (`FORCED_CAPTURES`, default `false` for optional captures) |
 | `BOARD` | `SIZE` (even integer `>= 4`), `LAYERS` (`>= 1`), tile size/opacity, 3D layer `GAP`, and `LAYER_SPACING_2D` |
 | `COLORS` & `UI` | 3D scene/tile/piece colors and CSS theme variables for modals, sidebar, and buttons |
 | `ANIMATION` | Move, capture, crown, and computer-turn timing (`*_DURATION_MS`) |

@@ -442,6 +442,7 @@ function buildPositionFromState(state) {
     geo,
     board: flat,
     side,
+    forcedCaptures: Boolean(state.forcedCaptures),
     redCount,
     blackCount,
     redEval,
@@ -577,13 +578,13 @@ function hasAnyJumpFlat(pos) {
   return false;
 }
 
-function generateMovesFlat(pos) {
+function generateMovesFlat(pos, capturesOnly = false) {
   const { geo, board, side } = pos;
   const playable = geo.playableSquares;
   const pLen = playable.length;
   const jumps = [];
 
-  // Pass 1: check for any forced jumps
+  // Pass 1: check for any jumps
   for (let i = 0; i < pLen; i++) {
     const sq = playable[i];
     const pt = board[sq];
@@ -612,7 +613,8 @@ function generateMovesFlat(pos) {
     }
   }
 
-  if (jumps.length > 0) return jumps;
+  if (capturesOnly) return jumps;
+  if (pos.forcedCaptures && jumps.length > 0) return jumps;
 
   // Pass 2: simple moves
   const simple = [];
@@ -647,7 +649,7 @@ function generateMovesFlat(pos) {
     }
   }
 
-  return simple;
+  return jumps.length > 0 ? jumps.concat(simple) : simple;
 }
 
 // Preallocated undo stack (one per ply) so make/unmake does zero allocations
@@ -1136,7 +1138,9 @@ function negamax(pos, depth, alpha, beta, ply, hasTwofold, ctx) {
   const branchTwofold = hasTwofold || repCount >= 2;
   const nearDraw = branchTwofold || (pos.turnsSinceProgress + (depth > 0 ? depth : 0) >= pos.geo.quietLimit);
 
-  // Fast leaf path: avoid allocating simple-move objects when depth <= 0 and no forced capture
+  const inOptionalQuiescence = depth <= 0 && !pos.forcedCaptures;
+
+  // Fast leaf path: avoid allocating move objects when depth <= 0 and no capture to resolve
   if (depth <= 0 && (ply >= ctx.maxQuiescencePly || ply >= MAX_SEARCH_PLY - 1 || !hasAnyJumpFlat(pos))) {
     const evalScore = evaluateFlat(pos, ply, true, ctx.evalW);
     if (evalScore <= -FORCED_WIN_THRESHOLD) {
@@ -1148,10 +1152,31 @@ function negamax(pos, depth, alpha, beta, ply, hasTwofold, ctx) {
     return evalScore;
   }
 
-  // Probe TT before generating moves when not near a path-dependent draw
+  let best = -Infinity;
+  const origAlpha = alpha;
+
+  if (inOptionalQuiescence) {
+    // Captures are optional: player may stand pat with static evaluation
+    const standPat = evaluateFlat(pos, ply, true, ctx.evalW);
+    if (standPat <= -FORCED_WIN_THRESHOLD) {
+      return standPat;
+    }
+    if (repCount >= DRAW_REPETITION_COUNT || pos.turnsSinceProgress >= pos.geo.quietLimit) {
+      return 0;
+    }
+    if (standPat >= beta) {
+      return standPat;
+    }
+    best = standPat;
+    if (standPat > alpha) {
+      alpha = standPat;
+    }
+  }
+
+  // Probe TT before generating moves when not in optional quiescence and not near a path-dependent draw
   const ttIdx = pos.hashLo & TT_MASK;
   let ttCode = 0;
-  if (ttFlag[ttIdx] !== TT_EMPTY && ttKeyHi[ttIdx] === pos.hashHi && ttKeyLo[ttIdx] === pos.hashLo) {
+  if (!inOptionalQuiescence && ttFlag[ttIdx] !== TT_EMPTY && ttKeyHi[ttIdx] === pos.hashHi && ttKeyLo[ttIdx] === pos.hashLo) {
     ttCode = ttMoveCode[ttIdx];
     if (!nearDraw && ttDepth[ttIdx] >= depth) {
       const cachedScore = fromTtScore(ttScore[ttIdx], ply);
@@ -1162,9 +1187,9 @@ function negamax(pos, depth, alpha, beta, ply, hasTwofold, ctx) {
     }
   }
 
-  const moves = generateMovesFlat(pos);
+  const moves = generateMovesFlat(pos, inOptionalQuiescence);
   if (moves.length === 0) {
-    return -EVAL_WEIGHTS.WIN + ply;
+    return inOptionalQuiescence ? best : -EVAL_WEIGHTS.WIN + ply;
   }
 
   // Draw detection (after confirming neither side has won by elimination or block)
@@ -1172,13 +1197,11 @@ function negamax(pos, depth, alpha, beta, ply, hasTwofold, ctx) {
     return 0;
   }
 
-  const origAlpha = alpha;
   const scores = scoreMoves(moves, ttCode, ply, pos, ctx);
   const undo = ctx.undoStack[ply];
   const N = pos.geo.totalSquares;
   const nextDepth = depth > 0 ? depth - 1 : 0;
 
-  let best = -Infinity;
   let bestMoveCode = 0;
 
   for (let i = 0; i < moves.length; i++) {
@@ -1220,7 +1243,7 @@ function negamax(pos, depth, alpha, beta, ply, hasTwofold, ctx) {
     }
   }
 
-  if (!nearDraw && bestMoveCode !== 0) {
+  if (!inOptionalQuiescence && !nearDraw && bestMoveCode !== 0) {
     const replace =
       ttFlag[ttIdx] === TT_EMPTY ||
       ttGen[ttIdx] !== ttGeneration ||
@@ -1307,7 +1330,7 @@ export function chooseMove(state, difficultyOrConfig = 'medium', rng = Math.rand
   }
 
   const evalW = resolveEvalWeights(settings.evalProfile);
-  const boardKey = `${geo.size}:${geo.layers}:${evalW.kingPursuit}:${evalW.endgameEngagement}:${evalW.support}:${evalW.backRow}:${evalW.centerScale}`;
+  const boardKey = `${geo.size}:${geo.layers}:${pos.forcedCaptures ? 1 : 0}:${evalW.kingPursuit}:${evalW.endgameEngagement}:${evalW.support}:${evalW.backRow}:${evalW.centerScale}`;
   if (ttBoardKey !== boardKey) {
     ttFlag.fill(TT_EMPTY);
     ttBoardKey = boardKey;
