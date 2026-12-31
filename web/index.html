@@ -2249,6 +2249,7 @@ const visual = {
         color: CONFIG.COLORS.HIGHLIGHT,
         transparent: true,
         opacity: 0.5,
+        depthWrite: false,
         side: THREE.DoubleSide
       })
     );
@@ -2267,14 +2268,14 @@ const visual = {
     const arrowY = mesh.position.y + arrowHeight;
     
     const arrowShape = new THREE.Shape();
-    arrowShape.moveTo(0, 0.2);      // Top point
-    arrowShape.lineTo(-0.15, 0);    // Bottom left
+    arrowShape.moveTo(0, -0.2);     // Bottom tip (pointing down at piece)
+    arrowShape.lineTo(-0.15, 0);    // Head left
     arrowShape.lineTo(-0.05, 0);    // Shaft left
-    arrowShape.lineTo(-0.05, -0.3); // Shaft bottom left
-    arrowShape.lineTo(0.05, -0.3);  // Shaft bottom right
+    arrowShape.lineTo(-0.05, 0.3);  // Shaft top left
+    arrowShape.lineTo(0.05, 0.3);   // Shaft top right
     arrowShape.lineTo(0.05, 0);     // Shaft right
-    arrowShape.lineTo(0.15, 0);     // Bottom right
-    arrowShape.lineTo(0, 0.2);      // Back to top
+    arrowShape.lineTo(0.15, 0);     // Head right
+    arrowShape.lineTo(0, -0.2);     // Back to tip
     
     const arrowGeometry = new THREE.ShapeGeometry(arrowShape);
     const arrowMesh = new THREE.Mesh(
@@ -2282,14 +2283,16 @@ const visual = {
       new THREE.MeshBasicMaterial({ 
         color: CONFIG.COLORS.HIGHLIGHT,
         transparent: true,
-        opacity: 0.8,
+        opacity: 0.85,
+        depthTest: false,
+        depthWrite: false,
         side: THREE.DoubleSide
       })
     );
+    arrowMesh.renderOrder = 10;
     
     arrowMesh.position.set(mesh.position.x, arrowY, mesh.position.z);
-    arrowMesh.lookAt(camera.position);
-    arrowMesh.rotation.x = Math.PI; // Face down
+    arrowMesh.quaternion.copy(camera.quaternion);
     scene.add(arrowMesh);
     
     // Store arrow reference
@@ -4546,9 +4549,7 @@ function animate() {
     christmasSnow.update();
   }
   if (state.scene.outlineMesh && state.scene.outlineMesh.userData.arrow) {
-    const arrow = state.scene.outlineMesh.userData.arrow
-    arrow.lookAt(camera.position);
-    arrow.rotateX(Math.PI);
+    state.scene.outlineMesh.userData.arrow.quaternion.copy(camera.quaternion);
   }
   renderer.render(scene, camera);
 }
