@@ -2785,7 +2785,7 @@ const computer = {
       state.game.computerTurnInProgress = false;
       ui.updateHintButton();
       ui.updateAiControls();
-      if (state.game.isAiVsAi && !state.game.aiPaused && !isStep && state.game.currentPlayer !== null) {
+      if (state.game.isAiVsAi && !state.game.aiPaused && state.game.currentPlayer !== null) {
         this.scheduleTurn(false);
       }
     }
