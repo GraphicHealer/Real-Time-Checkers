@@ -148,19 +148,20 @@ function getSingleJumps(board, size, layers, l, r, c) {
   return jumps;
 }
 
-function collectJumpSequences(workingBoard, size, layers, start, current, path, captures, results) {
+function collectJumpSequences(workingBoard, size, layers, start, current, path, captures, results, allowPartialJumps = false) {
   const piece = workingBoard[current.l][current.r][current.c];
   const nextJumps = getSingleJumps(workingBoard, size, layers, current.l, current.r, current.c);
 
+  if (path.length > 0 && (nextJumps.length === 0 || allowPartialJumps)) {
+    results.push({
+      from: { ...start },
+      to: { ...current },
+      path: path.map(p => ({ ...p })),
+      captures: captures.map(cap => ({ ...cap }))
+    });
+  }
+
   if (nextJumps.length === 0) {
-    if (path.length > 0) {
-      results.push({
-        from: { ...start },
-        to: { ...current },
-        path: path.map(p => ({ ...p })),
-        captures: captures.map(cap => ({ ...cap }))
-      });
-    }
     return;
   }
 
@@ -179,7 +180,7 @@ function collectJumpSequences(workingBoard, size, layers, start, current, path, 
     path.push(land);
     captures.push(cap);
 
-    collectJumpSequences(workingBoard, size, layers, start, land, path, captures, results);
+    collectJumpSequences(workingBoard, size, layers, start, land, path, captures, results, allowPartialJumps);
 
     path.pop();
     captures.pop();
@@ -246,7 +247,7 @@ export function legalMoves(state) {
 
         if (!workingBoard) workingBoard = cloneBoard(board);
         const start = { l, r, c };
-        collectJumpSequences(workingBoard, size, layers, start, start, [], [], jumpMoves);
+        collectJumpSequences(workingBoard, size, layers, start, start, [], [], jumpMoves, !state.forcedCaptures);
       }
     }
   }

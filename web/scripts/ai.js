@@ -493,7 +493,7 @@ function getRepetitionCount(pos) {
 const tmpPath = new Int32Array(256);
 const tmpCaps = new Int32Array(256);
 
-function collectFlatJumps(board, geo, startSq, curSq, pt, pathLen, promotedSoFar, results) {
+function collectFlatJumps(board, geo, startSq, curSq, pt, pathLen, promotedSoFar, results, allowPartialJumps = false) {
   const jOff = geo.jumpOffset[pt];
   const jMid = geo.jumpMid[pt];
   const jLand = geo.jumpLand[pt];
@@ -525,14 +525,14 @@ function collectFlatJumps(board, geo, startSq, curSq, pt, pathLen, promotedSoFar
     tmpPath[pathLen] = land;
     tmpCaps[pathLen] = mid;
 
-    collectFlatJumps(board, geo, startSq, land, nextPt, pathLen + 1, nextPromoted, results);
+    collectFlatJumps(board, geo, startSq, land, nextPt, pathLen + 1, nextPromoted, results, allowPartialJumps);
 
     board[land] = EMPTY;
     board[mid] = target;
     board[curSq] = pt;
   }
 
-  if (!foundNext && pathLen > 0) {
+  if (pathLen > 0 && (!foundNext || allowPartialJumps)) {
     const caps = new Int32Array(pathLen);
     const path = new Int32Array(pathLen);
     for (let k = 0; k < pathLen; k++) {
@@ -632,7 +632,7 @@ function generateMovesFlat(pos, capturesOnly = false) {
     }
 
     if (hasJump) {
-      collectFlatJumps(board, geo, sq, sq, pt, 0, false, jumps);
+      collectFlatJumps(board, geo, sq, sq, pt, 0, false, jumps, !pos.forcedCaptures);
     }
   }
 

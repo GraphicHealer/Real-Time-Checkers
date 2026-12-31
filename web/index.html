@@ -341,6 +341,56 @@ button:disabled {
   background: radial-gradient(circle at 30% 30%, var(--black-piece-light), var(--black-piece-dark));
 }
 
+body.theme-christmas .checker-piece.red,
+body.theme-christmas .checker-piece.black {
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 0;
+  background-color: transparent;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
+}
+
+body.theme-christmas .checker-piece.red {
+  background-image: var(--christmas-cookie-red, radial-gradient(circle at 30% 30%, #e5bc78, #be8742));
+}
+
+body.theme-christmas .checker-piece.black {
+  background-image: var(--christmas-cookie-black, radial-gradient(circle at 30% 30%, #734b30, #4b2d1a));
+}
+
+#endTurnBtn {
+  position: absolute;
+  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  display: none;
+  padding: 12px 26px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-radius: 999px;
+  background: var(--primary-btn);
+  color: var(--text-color);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  cursor: pointer;
+  z-index: 120;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+  transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+
+#endTurnBtn:hover {
+  background: var(--primary-btn-hover);
+  transform: translateX(-50%) scale(1.04);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+}
+
+#endTurnBtn:active {
+  transform: translateX(-50%) scale(0.98);
+}
+
 .player-name {
   font-size: 16px;
   font-weight: 600;
@@ -771,6 +821,7 @@ body.theme-christmas.layout-bottom #sidebar {
         <rect class="bar bar4" x="17" y="5" width="3" height="17" rx="1"/>
       </svg>
     </div>
+    <button id="endTurnBtn" title="Finish your turn without taking the remaining jump">End Turn</button>
   </div>
   <div id="sidebar">
     <h2 id="sidebarTitle">Checkers</h2>
@@ -870,8 +921,8 @@ body.theme-christmas.layout-bottom #sidebar {
         <stop offset="100%" stop-color="#5e0505"/>
       </linearGradient>
       <radialGradient id="cookieTop" cx="38%" cy="32%" r="65%">
-        <stop offset="0%" stop-color="#f0d39a"/>
-        <stop offset="65%" stop-color="#d9aa60"/>
+        <stop offset="0%" stop-color="#e5bc78"/>
+        <stop offset="68%" stop-color="#d9aa60"/>
         <stop offset="100%" stop-color="#be8742"/>
       </radialGradient>
       <linearGradient id="cookieSide" x1="0%" y1="0%" x2="100%" y2="0%">
@@ -880,9 +931,9 @@ body.theme-christmas.layout-bottom #sidebar {
         <stop offset="100%" stop-color="#87581f"/>
       </linearGradient>
       <radialGradient id="cookieIcing" cx="38%" cy="32%" r="65%">
-        <stop offset="0%" stop-color="#ef4444"/>
-        <stop offset="65%" stop-color="#c81e1e"/>
-        <stop offset="100%" stop-color="#8b0000"/>
+        <stop offset="0%" stop-color="#d62828"/>
+        <stop offset="82%" stop-color="#d62828"/>
+        <stop offset="100%" stop-color="#9e141c"/>
       </radialGradient>
       <linearGradient id="goldCrown" x1="0%" y1="0%" x2="100%" y2="100%">
         <stop offset="0%" stop-color="#fff099"/>
@@ -905,13 +956,33 @@ body.theme-christmas.layout-bottom #sidebar {
         <ellipse cx="67" cy="73" rx="13.5" ry="5.1" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="1.1"/>
       </g>
       <g id="logoCookiePiece">
-        <path d="M48 77.5 C48 71.5, 55.5 67, 67 67 C78.5 67, 86 71.5, 86 77.5 C86 83.8, 78.5 87.8, 67 87.8 C55.5 87.8, 48 83.8, 48 77.5 Z" fill="url(#cookieSide)" stroke="#7a4d19" stroke-width="0.9"/>
-        <ellipse cx="67" cy="74.5" rx="18.2" ry="7.2" fill="url(#cookieTop)"/>
-        <path d="M52.5 74.2 C53 70.6, 59.5 68.7, 67 68.8 C74.5 68.7, 81 70.6, 81.5 74.2 C81.8 77.6, 75.5 80.2, 67 80.1 C58.5 80.2, 52.2 77.6, 52.5 74.2 Z" fill="url(#cookieIcing)" stroke="#8b0000" stroke-width="0.5"/>
-        <line x1="56.5" y1="75.8" x2="59" y2="76.5" stroke="#ffffff" stroke-width="1.1" stroke-linecap="round"/>
-        <line x1="62" y1="77.3" x2="64.6" y2="77.1" stroke="#2f9e44" stroke-width="1.1" stroke-linecap="round"/>
-        <line x1="69.5" y1="77.2" x2="72" y2="76.6" stroke="#ffd43b" stroke-width="1.1" stroke-linecap="round"/>
-        <line x1="75" y1="75.9" x2="77.2" y2="75.1" stroke="#ffffff" stroke-width="1.1" stroke-linecap="round"/>
+        <path d="M86.3 76.7 L85.9 77.9 L85.2 79.0 L84.3 80.2 L83.3 81.5 L82.1 82.7 L80.6 83.9 L78.7 84.9 L76.5 85.7 L74.1 86.2 L71.7 86.6 L69.4 86.8 L67.0 87.0 L64.6 87.0 L62.2 86.8 L59.8 86.3 L57.5 85.7 L55.3 84.9 L53.3 84.0 L51.6 82.8 L50.2 81.6 L49.4 80.3 L49.0 79.0 L48.8 77.8 L48.7 76.7 L48.6 75.6 L48.9 74.5 L49.6 73.5 L50.7 72.5 L52.3 71.7 L54.0 70.9 L55.8 70.2 L57.7 69.5 L59.7 68.8 L62.0 68.4 L64.5 68.1 L67.0 68.1 L69.5 68.2 L71.9 68.5 L74.2 68.9 L76.3 69.5 L78.2 70.2 L79.9 70.9 L81.4 71.8 L82.8 72.6 L84.2 73.5 L85.3 74.5 L86.1 75.6 Z" fill="url(#cookieSide)" stroke="#7a4d19" stroke-width="0.8"/>
+        <path d="M85.7 74.3 L85.4 75.3 L84.7 76.3 L83.8 77.2 L82.8 78.1 L81.7 78.9 L80.2 79.7 L78.3 80.4 L76.2 80.9 L73.9 81.2 L71.6 81.4 L69.3 81.5 L67.0 81.6 L64.7 81.6 L62.3 81.5 L60.0 81.2 L57.8 80.9 L55.7 80.4 L53.7 79.8 L52.0 79.0 L50.7 78.2 L49.9 77.2 L49.5 76.2 L49.3 75.3 L49.2 74.3 L49.2 73.3 L49.4 72.4 L50.1 71.4 L51.2 70.5 L52.7 69.8 L54.4 69.1 L56.1 68.5 L57.9 67.8 L59.9 67.3 L62.2 66.8 L64.5 66.6 L67.0 66.6 L69.4 66.7 L71.8 67.0 L74.0 67.3 L76.0 67.8 L77.9 68.5 L79.5 69.1 L80.9 69.9 L82.3 70.7 L83.6 71.5 L84.8 72.3 L85.5 73.3 Z" fill="url(#cookieTop)"/>
+        <g opacity="0.45">
+          <circle cx="51.2" cy="76.0" r="0.6" fill="#8a561c"/>
+          <circle cx="54.2" cy="79.2" r="0.55" fill="#8a561c"/>
+          <circle cx="60.5" cy="80.9" r="0.55" fill="#fff0cd"/>
+          <circle cx="72.4" cy="81.0" r="0.6" fill="#8a561c"/>
+          <circle cx="79.5" cy="79.0" r="0.55" fill="#8a561c"/>
+          <circle cx="83.1" cy="75.8" r="0.55" fill="#fff0cd"/>
+          <circle cx="56.2" cy="83.5" r="0.65" fill="#7a4d19"/>
+          <circle cx="67.8" cy="84.5" r="0.6" fill="#7a4d19"/>
+          <circle cx="77.2" cy="83.2" r="0.6" fill="#7a4d19"/>
+        </g>
+        <path d="M81.3 74.2 L81.2 74.9 L81.2 75.6 L81.0 76.3 L80.2 77.0 L78.8 77.4 L77.3 77.8 L76.4 78.3 L75.9 79.1 L75.1 79.8 L73.6 80.1 L71.8 80.1 L70.1 80.0 L68.5 80.1 L67.0 80.3 L65.4 80.2 L63.9 80.1 L62.3 80.0 L60.5 80.0 L59.0 79.8 L57.9 79.1 L57.4 78.3 L56.8 77.7 L55.4 77.4 L53.8 77.0 L52.8 76.4 L52.6 75.6 L52.8 74.9 L52.9 74.2 L53.0 73.5 L53.4 72.9 L54.2 72.3 L54.6 71.6 L54.7 70.8 L55.1 70.1 L56.3 69.6 L58.2 69.4 L59.9 69.3 L61.2 69.0 L62.4 68.4 L63.7 68.0 L65.4 67.9 L67.0 67.9 L68.6 68.0 L70.2 68.1 L71.7 68.4 L72.9 68.9 L74.1 69.3 L75.7 69.5 L77.6 69.6 L79.0 70.0 L79.5 70.8 L79.5 71.6 L79.7 72.3 L80.4 72.9 L81.1 73.5 Z" transform="translate(0.4, 0.7)" fill="rgba(0,0,0,0.22)"/>
+        <path d="M81.3 74.2 L81.2 74.9 L81.2 75.6 L81.0 76.3 L80.2 77.0 L78.8 77.4 L77.3 77.8 L76.4 78.3 L75.9 79.1 L75.1 79.8 L73.6 80.1 L71.8 80.1 L70.1 80.0 L68.5 80.1 L67.0 80.3 L65.4 80.2 L63.9 80.1 L62.3 80.0 L60.5 80.0 L59.0 79.8 L57.9 79.1 L57.4 78.3 L56.8 77.7 L55.4 77.4 L53.8 77.0 L52.8 76.4 L52.6 75.6 L52.8 74.9 L52.9 74.2 L53.0 73.5 L53.4 72.9 L54.2 72.3 L54.6 71.6 L54.7 70.8 L55.1 70.1 L56.3 69.6 L58.2 69.4 L59.9 69.3 L61.2 69.0 L62.4 68.4 L63.7 68.0 L65.4 67.9 L67.0 67.9 L68.6 68.0 L70.2 68.1 L71.7 68.4 L72.9 68.9 L74.1 69.3 L75.7 69.5 L77.6 69.6 L79.0 70.0 L79.5 70.8 L79.5 71.6 L79.7 72.3 L80.4 72.9 L81.1 73.5 Z" fill="url(#cookieIcing)"/>
+        <path d="M55.5 73.8 A11.5 4.4 0 0 1 65.5 69.6" fill="none" stroke="rgba(255,255,255,0.34)" stroke-width="1.3" stroke-linecap="round"/>
+        <g stroke-width="1.05" stroke-linecap="round">
+          <line x1="55.2" y1="75.3" x2="57.4" y2="76.0" stroke="#ffffff"/>
+          <line x1="58.6" y1="77.2" x2="60.8" y2="76.7" stroke="#8ce99a"/>
+          <line x1="61.8" y1="78.4" x2="64.1" y2="78.0" stroke="#2f9e44"/>
+          <line x1="66.0" y1="78.7" x2="68.2" y2="79.1" stroke="#ffd43b"/>
+          <line x1="70.2" y1="78.5" x2="72.4" y2="77.8" stroke="#ffffff"/>
+          <line x1="73.8" y1="77.4" x2="75.9" y2="76.9" stroke="#2f9e44"/>
+          <line x1="76.7" y1="75.6" x2="78.7" y2="74.8" stroke="#ffd43b"/>
+          <line x1="54.8" y1="72.4" x2="56.8" y2="71.7" stroke="#ffd43b"/>
+          <line x1="77.2" y1="72.3" x2="79.0" y2="72.9" stroke="#8ce99a"/>
+        </g>
       </g>
 
       <!-- Default Gold King Crown Ring -->
@@ -922,11 +993,11 @@ body.theme-christmas.layout-bottom #sidebar {
       </g>
 
       <!-- Christmas Santa Hat (replaces gold crown when body.theme-christmas is active) -->
-      <g id="logoSantaHat">
-        <path d="M53 69.5 C55.5 54, 70 46.5, 84 53.5 C79.8 57.5, 79.3 62.5, 80.8 69.5 Z" fill="url(#santaCap)" stroke="#7f1d1d" stroke-width="0.9"/>
-        <ellipse cx="67" cy="70" rx="15" ry="4.8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+      <g id="logoSantaHat" transform="translate(67, 73.2) scale(0.68) translate(-67, -70)">
+        <path d="M53 69.5 C55.5 54, 70 46.5, 84 53.5 C79.8 57.5, 79.3 62.5, 80.8 69.5 Z" fill="url(#santaCap)" stroke="#7f1d1d" stroke-width="1.1"/>
+        <ellipse cx="67" cy="70" rx="15" ry="4.8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.1"/>
         <ellipse cx="67" cy="69.3" rx="12.5" ry="3.1" fill="#ffffff"/>
-        <circle cx="84.8" cy="55" r="4.5" fill="#f8fafc" stroke="#cbd5e1" stroke-width="0.9"/>
+        <circle cx="84.8" cy="55" r="4.5" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.0"/>
         <circle cx="83.6" cy="53.9" r="1.7" fill="#ffffff"/>
       </g>
     </g>
@@ -1068,7 +1139,8 @@ import {
   quietTurnDrawLimit,
   validateBoardDimensions,
   inBounds as engineInBounds,
-  isValidTile as engineIsValidTile
+  isValidTile as engineIsValidTile,
+  positionKey
 } from './scripts/engine.js';
 
 // ==================== CONFIG VALIDATION & APPLICATION ====================
@@ -1119,6 +1191,7 @@ const state = {
     positionCounts: {},
     selectedPiece: null,
     mustContinueJump: false,
+    pendingEndTurnState: null,
     moveHistory: [],
     isMultiplayer: false,
     isVsComputer: false,
@@ -1200,6 +1273,7 @@ const dom = {
   redProfile: document.getElementById('playerRed'),
   blackProfile: document.getElementById('playerBlack'),
   hintBtn: document.getElementById('hintBtn'),
+  endTurnBtn: document.getElementById('endTurnBtn'),
   newGameBtn: document.getElementById('newGameBtn'),
   undoBtn: document.getElementById('undoBtn'),
   mainMenuBtn: document.getElementById('mainMenuBtn'),
@@ -1450,9 +1524,9 @@ const geometries = {
     : new THREE.CylinderGeometry(0.4, 0.4, 0.2, 32),
   tile: new THREE.BoxGeometry(CONFIG.BOARD.TILE_SIZE, 0.1, CONFIG.BOARD.TILE_SIZE),
   kingBand: new THREE.TorusGeometry(0.25, 0.03, 16, 100),
-  santaHatBrim: new THREE.TorusGeometry(0.27, 0.055, 12, 28),
-  santaHatCone: new THREE.ConeGeometry(0.25, 0.44, 24),
-  santaHatPom: new THREE.SphereGeometry(0.08, 14, 14),
+  santaHatBrim: new THREE.TorusGeometry(0.165, 0.036, 12, 28),
+  santaHatCone: new THREE.ConeGeometry(0.155, 0.29, 24),
+  santaHatPom: new THREE.SphereGeometry(0.052, 14, 14),
   validMove: new THREE.CylinderGeometry(0.35, 0.35, 0.15, 32)
 };
 
@@ -1614,6 +1688,85 @@ const materials = {
   })
 };
 
+// Render actual 3D Christmas cookie meshes once to data URLs for favicon & sidebar player icons
+const christmasCookieIcons = (() => {
+  if (!holiday.isChristmas) return null;
+  try {
+    const iconRenderer = new THREE.WebGLRenderer({
+      alpha: true,
+      antialias: true,
+      preserveDrawingBuffer: true
+    });
+    iconRenderer.setSize(128, 128);
+    iconRenderer.setPixelRatio(1);
+    iconRenderer.setClearColor(0x000000, 0);
+
+    const iconScene = new THREE.Scene();
+    iconScene.add(new THREE.AmbientLight(0xffffff, 0.85));
+    const keyLight = new THREE.DirectionalLight(0xffffff, 0.9);
+    keyLight.position.set(3, 6, 4);
+    iconScene.add(keyLight);
+    const fillLight = new THREE.DirectionalLight(0xfff1d6, 0.35);
+    fillLight.position.set(-3, 2, -2);
+    iconScene.add(fillLight);
+
+    const iconCam = new THREE.PerspectiveCamera(32, 1, 0.1, 20);
+
+    const buildHat = () => {
+      const hat = new THREE.Group();
+      const brim = new THREE.Mesh(geometries.santaHatBrim, materials.santaWhite);
+      brim.rotation.x = Math.PI / 2;
+      brim.position.y = 0.025;
+      hat.add(brim);
+      const cone = new THREE.Mesh(geometries.santaHatCone, materials.santaRed);
+      cone.position.set(0.025, 0.16, 0);
+      cone.rotation.z = -0.22;
+      hat.add(cone);
+      const pom = new THREE.Mesh(geometries.santaHatPom, materials.santaWhite);
+      pom.position.set(0.06, 0.30, 0);
+      hat.add(pom);
+      hat.position.y = 0.1;
+      return hat;
+    };
+
+    const renderVariant = (material, withHat) => {
+      const mesh = new THREE.Mesh(geometries.piece, material);
+      if (withHat) {
+        mesh.add(buildHat());
+        iconCam.position.set(0, 1.4, 1.75);
+        iconCam.lookAt(0, 0.14, 0);
+      } else {
+        iconCam.position.set(0, 1.32, 1.32);
+        iconCam.lookAt(0, 0.01, 0);
+      }
+      iconScene.add(mesh);
+      iconRenderer.render(iconScene, iconCam);
+      const url = iconRenderer.domElement.toDataURL('image/png');
+      iconScene.remove(mesh);
+      return url;
+    };
+
+    const icons = {
+      red: renderVariant(materials.red, false),
+      black: renderVariant(materials.black, false),
+      redWinner: renderVariant(materials.red, true),
+      blackWinner: renderVariant(materials.black, true)
+    };
+
+    iconRenderer.dispose();
+    if (typeof iconRenderer.forceContextLoss === 'function') {
+      iconRenderer.forceContextLoss();
+    }
+
+    document.documentElement.style.setProperty('--christmas-cookie-red', `url("${icons.red}")`);
+    document.documentElement.style.setProperty('--christmas-cookie-black', `url("${icons.black}")`);
+    return icons;
+  } catch (err) {
+    console.warn('3D Christmas cookie icon render failed:', err);
+    return null;
+  }
+})();
+
 // ==================== UTILITY FUNCTIONS ====================
 const utils = {
   getBoardSize() {
@@ -1662,6 +1815,18 @@ const utils = {
   },
   
   setFavicon(color, isWinner = false) {
+    const isRedPiece = utils.isRed(color);
+    if (holiday?.isChristmas && christmasCookieIcons) {
+      const favicon = document.getElementById("favicon");
+      const key = isRedPiece
+        ? (isWinner ? 'redWinner' : 'red')
+        : (isWinner ? 'blackWinner' : 'black');
+      if (favicon && christmasCookieIcons[key]) {
+        favicon.href = christmasCookieIcons[key];
+        return;
+      }
+    }
+
     const canvas = document.createElement("canvas");
     const size = 64;
     canvas.width = size;
@@ -1675,7 +1840,6 @@ const utils = {
     const radiusY = 10;
 
     // --- Base colors ---
-    const isRedPiece = utils.isRed(color);
     const isCookie = Boolean(holiday?.isChristmas);
     const baseColor = isCookie
       ? (isRedPiece ? "#d9aa60" : "#633e26")
@@ -2188,16 +2352,16 @@ const pieces = {
 
       const brim = new THREE.Mesh(geometries.santaHatBrim, materials.santaWhite);
       brim.rotation.x = Math.PI / 2;
-      brim.position.y = 0.04;
+      brim.position.y = 0.025;
       hat.add(brim);
 
       const cone = new THREE.Mesh(geometries.santaHatCone, materials.santaRed);
-      cone.position.set(0.04, 0.24, 0);
+      cone.position.set(0.025, 0.16, 0);
       cone.rotation.z = -0.22;
       hat.add(cone);
 
       const pom = new THREE.Mesh(geometries.santaHatPom, materials.santaWhite);
-      pom.position.set(0.10, 0.46, 0);
+      pom.position.set(0.06, 0.30, 0);
       hat.add(pom);
 
       return hat;
@@ -2383,6 +2547,7 @@ const moves = {
       if (furtherJumps.length > 0) {
         state.game.mustContinueJump = true;
         state.game.selectedPiece = { ...to };
+        state.game.pendingEndTurnState = nextEngineState;
         if (!isComputer) {
           visual.highlightPiece(to.l, to.r, to.c);
         }
@@ -2394,6 +2559,7 @@ const moves = {
       } else {
         state.game.mustContinueJump = false;
         state.game.selectedPiece = null;
+        state.game.pendingEndTurnState = null;
         replays.persistCurrent();
         
         const nextPlayer = nextEngineState.currentPlayer;
@@ -2417,7 +2583,64 @@ const moves = {
     } finally {
       if (sessionId === state.game.gameSessionId) {
         state.game.isAnimating = false;
+        ui.updateEndTurnButton();
       }
+    }
+  },
+
+  finishMultiJump(sendToRemote = true, isRemote = false) {
+    if (state.replay.active || state.game.isAnimating) return;
+    if (!state.game.mustContinueJump || CONFIG.RULES?.FORCED_CAPTURES) return;
+    if (!isRemote && state.game.isMultiplayer && state.game.currentPlayer !== state.game.myColor) return;
+
+    const actingPlayer = state.game.currentPlayer;
+    const prevSelectedPiece = state.game.selectedPiece ? { ...state.game.selectedPiece } : null;
+    const prevTurnsSinceProgress = state.game.turnsSinceProgress;
+    const prevPositionCounts = { ...state.game.positionCounts };
+    const prevPendingState = state.game.pendingEndTurnState;
+
+    const nextPlayer = actingPlayer === 'r' ? 'b' : 'r';
+    const nextEngineState = prevPendingState || (() => {
+      const s = {
+        ...utils.getEngineState(),
+        currentPlayer: nextPlayer,
+        turnsSinceProgress: 0,
+        positionCounts: { ...state.game.positionCounts }
+      };
+      const key = positionKey(s);
+      s.positionCounts[key] = (s.positionCounts[key] || 0) + 1;
+      return s;
+    })();
+
+    state.game.moveHistory.push({
+      type: 'endTurn',
+      previousPlayer: actingPlayer,
+      previousSelectedPiece: prevSelectedPiece,
+      previousTurnsSinceProgress: prevTurnsSinceProgress,
+      previousPositionCounts: prevPositionCounts,
+      previousPendingEndTurnState: prevPendingState
+    });
+
+    visual.clearHighlights();
+    state.game.mustContinueJump = false;
+    state.game.selectedPiece = null;
+    state.game.pendingEndTurnState = null;
+    replays.persistCurrent();
+
+    state.game.currentPlayer = nextEngineState.currentPlayer;
+    state.game.turnsSinceProgress = nextEngineState.turnsSinceProgress;
+    state.game.positionCounts = { ...nextEngineState.positionCounts };
+
+    if (state.game.isMultiplayer && sendToRemote && !isRemote) {
+      network.sendEndTurn(state.game.currentPlayer);
+    }
+
+    ui.updateEndTurnButton();
+
+    if (game.checkWin(isRemote)) return;
+
+    if (state.game.isVsComputer && state.game.currentPlayer === state.game.computerColor) {
+      computer.scheduleTurn();
     }
   },
   
@@ -2425,6 +2648,25 @@ const moves = {
     if (state.replay.active || state.game.isAnimating || state.game.moveHistory.length === 0) return;
     
     const last = state.game.moveHistory.pop();
+    if (last.type === 'endTurn') {
+      visual.clearHighlights();
+      state.game.currentPlayer = last.previousPlayer;
+      state.game.turnsSinceProgress = last.previousTurnsSinceProgress ?? 0;
+      state.game.positionCounts = last.previousPositionCounts ? { ...last.previousPositionCounts } : {};
+      state.game.mustContinueJump = true;
+      state.game.selectedPiece = last.previousSelectedPiece ? { ...last.previousSelectedPiece } : null;
+      state.game.pendingEndTurnState = last.previousPendingEndTurnState || null;
+      if (state.game.selectedPiece) {
+        visual.highlightPiece(
+          state.game.selectedPiece.l,
+          state.game.selectedPiece.r,
+          state.game.selectedPiece.c
+        );
+      }
+      ui.updateSidebar();
+      return;
+    }
+
     replays.undoHop(Boolean(last.previousMustContinueJump));
     const mesh = pieces.getMesh(last.to.l, last.to.r, last.to.c);
     
@@ -3070,6 +3312,8 @@ const computer = {
           state.game.computerMoveTimeout = setTimeout(resolve, hopDelay);
         });
         state.game.computerMoveTimeout = null;
+      } else if (state.game.mustContinueJump && !CONFIG.RULES?.FORCED_CAPTURES) {
+        moves.finishMultiJump(false, false);
       }
     }
 
@@ -3528,6 +3772,7 @@ const game = {
     state.game.currentPlayer = 'r';
     state.game.mustContinueJump = false;
     state.game.selectedPiece = null;
+    state.game.pendingEndTurnState = null;
     state.game.moveHistory = [];
     state.game.aiPaused = false;
     replays.startRecording();
@@ -3664,6 +3909,24 @@ const ui = {
       utils.setFavicon('black');
     }
     this.updateHintButton();
+    this.updateEndTurnButton();
+  },
+
+  updateEndTurnButton() {
+    if (!dom.endTurnBtn) return;
+    const isHumanTurn =
+      !state.replay.active &&
+      !state.game.isAiVsAi &&
+      !(state.game.isVsComputer && state.game.currentPlayer === state.game.computerColor) &&
+      !(state.game.isMultiplayer && state.game.currentPlayer !== state.game.myColor);
+    const show = Boolean(
+      state.game.mustContinueJump &&
+      !CONFIG.RULES?.FORCED_CAPTURES &&
+      !state.game.isAnimating &&
+      state.game.currentPlayer !== null &&
+      isHumanTurn
+    );
+    dom.endTurnBtn.style.display = show ? 'block' : 'none';
   },
 
   updateHintButton() {
@@ -3992,12 +4255,19 @@ const network = {
         return;
       }
       
-      if (payload.type === 'move' || payload.type === 'win' || payload.type === 'draw') {
+      if (payload.type === 'move' || payload.type === 'endTurn' || payload.type === 'win' || payload.type === 'draw') {
         const sessionId = state.game.gameSessionId;
         remoteMessageQueue = remoteMessageQueue.then(async () => {
           if (sessionId !== state.game.gameSessionId) return;
           if (payload.type === 'move') {
             await moves.execute(payload.move, false, true);
+            if (sessionId !== state.game.gameSessionId) return;
+            if (payload.nextTurn && state.game.currentPlayer !== null) {
+              state.game.currentPlayer = payload.nextTurn;
+            }
+            ui.updateSidebar();
+          } else if (payload.type === 'endTurn') {
+            moves.finishMultiJump(false, true);
             if (sessionId !== state.game.gameSessionId) return;
             if (payload.nextTurn && state.game.currentPlayer !== null) {
               state.game.currentPlayer = payload.nextTurn;
@@ -4089,6 +4359,10 @@ const network = {
   
   sendMove(move, nextTurn) {
     this.sendDataChannel({ type: 'move', move, nextTurn });
+  },
+
+  sendEndTurn(nextTurn) {
+    this.sendDataChannel({ type: 'endTurn', nextTurn });
   },
 
   sendWin(winner) {
@@ -4273,6 +4547,13 @@ dom.buttons.singlePlayer.addEventListener('click', () => {
 dom.buttons.backFromSinglePlayer.addEventListener('click', () => {
   utils.showModal('startup');
 });
+
+if (dom.endTurnBtn) {
+  dom.endTurnBtn.addEventListener('click', (event) => {
+    event.stopPropagation();
+    moves.finishMultiJump(true, false);
+  });
+}
 
 dom.buttons.multiplayer.addEventListener('click', () => {
   utils.showModal('multiplayer');
