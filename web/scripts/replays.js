@@ -180,6 +180,17 @@ export function getReplayStateAt(session, index, currentIndex = -1, currentState
 const MODE_LIST = ['local', 'computer', 'aivai', 'online', 'shared', 'imported'];
 const CUSTOM_CODE = 7;
 
+function crc16(bytes, length = bytes.length) {
+  let crc = 0xffff;
+  for (let i = 0; i < length; i++) {
+    crc ^= bytes[i] << 8;
+    for (let j = 0; j < 8; j++) {
+      crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) & 0xffff : (crc << 1) & 0xffff;
+    }
+  }
+  return crc;
+}
+
 function writeVarint(out, value) {
   let v = value >>> 0;
   while (v >= 0x80) {
@@ -325,6 +336,9 @@ export async function encodeReplayHash(replay) {
   const moveBytes = bigIntToBytes(acc);
   for (let i = 0; i < moveBytes.length; i++) out.push(moveBytes[i]);
 
+  const checksum = crc16(out);
+  out.push((checksum >> 8) & 0xff, checksum & 0xff);
+
   const hash = `#replay=${bytesToBase64Url(out)}`;
   return {
     hash,
@@ -345,7 +359,16 @@ export async function decodeReplayHash(hashStr, limits = {}) {
     return { ok: false, error: 'Replay link payload is too large.' };
   }
   try {
-    const bytes = base64UrlToBytes(payload);
+    const raw = base64UrlToBytes(payload);
+    if (raw.length < 7) {
+      return { ok: false, error: 'Truncated replay link.' };
+    }
+    const bodyLen = raw.length - 2;
+    const expectedCrc = (raw[bodyLen] << 8) | raw[bodyLen + 1];
+    if (crc16(raw, bodyLen) !== expectedCrc) {
+      return { ok: false, error: 'Corrupted or truncated replay link.' };
+    }
+    const bytes = raw.subarray(0, bodyLen);
     const reader = { offset: 0 };
 
     const rulesVersion = readVarint(bytes, reader);
